@@ -14,11 +14,11 @@ function doGet(e){
    const key='JJ_REQ_'+requestId;
    const raw=cache.get(key);
    const payload=raw?{ready:true,result:JSON.parse(raw)}:{ready:false};
-   if(raw)cache.remove(key);
+   // Mantem a resposta por 120 s para permitir nova leitura sem repetir o POST.
    return ContentService.createTextOutput(safeCb+'('+JSON.stringify(payload)+');')
     .setMimeType(ContentService.MimeType.JAVASCRIPT);
   }
-  return json_({ok:true,service:'jiujitsu-api',version:'3.2'});
+  return json_({ok:true,service:'jiujitsu-api',version:'3.3'});
  }catch(err){return json_({ok:false,error:String(err.message||err)});}
 }
 function doPost(e){
@@ -210,16 +210,27 @@ function apagar_(userId,id){
 }
 function salvarGraduacao_(userId,x){
  if(!x.faixa||!x.grau||!x.data)throw new Error('Faixa, marco e data são obrigatórios');
- const {g}=sheets_(),id=String(x.id||'');
- const vals=[String(x.faixa).toUpperCase(),String(x.grau).toUpperCase(),new Date(x.data+'T12:00:00')];
- if(id){
-  const v=g.getDataRange().getValues();
-  for(let i=1;i<v.length;i++)if(String(v[i][0])===id&&String(v[i][1])===userId){
-   g.getRange(i+1,3,1,3).setValues([vals]);return {ok:true,id};
+ const data=String(x.data),d=new Date(data+'T12:00:00');
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(data)||isNaN(d.getTime())||dateIso_(d)!==data)throw new Error('Data inválida');
+ const lock=LockService.getScriptLock();
+ lock.waitLock(20000);
+ try{
+  const {g}=sheets_(),id=String(x.id||''),v=g.getDataRange().getValues();
+  const vals=[String(x.faixa).toUpperCase(),String(x.grau).toUpperCase(),d];
+  if(id){
+   for(let i=1;i<v.length;i++)if(String(v[i][0])===id&&String(v[i][1])===userId){
+    g.getRange(i+1,3,1,3).setValues([vals]);SpreadsheetApp.flush();return {ok:true,id};
+   }
+   throw new Error('Graduação não encontrada');
   }
-  throw new Error('Graduação não encontrada');
- }
- const newId=Utilities.getUuid();g.appendRow([newId,userId,vals[0],vals[1],vals[2],new Date()]);return {ok:true,id:newId};
+  for(let i=1;i<v.length;i++){
+   if(String(v[i][1])===userId&&normal_(v[i][2])===normal_(vals[0])&&normal_(v[i][3])===normal_(vals[1])&&dateIso_(v[i][4])===data)return {ok:true,id:String(v[i][0]),alreadySaved:true};
+  }
+  const newId=Utilities.getUuid();
+  g.appendRow([newId,userId,vals[0],vals[1],vals[2],new Date()]);
+  SpreadsheetApp.flush();
+  return {ok:true,id:newId};
+ }finally{lock.releaseLock();}
 }
 function apagarGraduacao_(userId,id){
  const {g}=sheets_(),v=g.getDataRange().getValues();
