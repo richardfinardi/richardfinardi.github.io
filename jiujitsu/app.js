@@ -51,22 +51,37 @@ $("#btnBackRecovery").onclick=()=>setAuthMode("login");
 
 let API_SEQ=0;
 
-function readApiResult(requestId){
+const waitApi=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const apiUrl=()=>cfg.API_URL.replace("/a/*/macros/","/macros/");
+function readApiResult(requestId,attempt=0){
  return new Promise((resolve,reject)=>{
-  const cb="__jjcb_"+requestId.replace(/[^A-Za-z0-9_$]/g,"_");
+  const cb="__jjcb_"+requestId.replace(/[^A-Za-z0-9_$]/g,"_")+"_"+attempt;
   const script=document.createElement("script");
   let finished=false;
-  const cleanup=()=>{if(finished)return;finished=true;try{delete window[cb]}catch(_){window[cb]=undefined}script.remove()};
-  const timer=setTimeout(()=>{cleanup();reject(new Error("Servidor demorou para responder."))},15000);
-  window[cb]=payload=>{
-   clearTimeout(timer);cleanup();
-   if(payload&&payload.ready)resolve(payload.result);
-   else reject(new Error("Resposta do servidor não encontrada."));
+  const finish=(err,value)=>{
+   if(finished)return;finished=true;clearTimeout(timer);
+   script.remove();try{delete window[cb]}catch(_){window[cb]=undefined}
+   if(err)reject(err);else resolve(value);
   };
-  script.onerror=()=>{clearTimeout(timer);cleanup();reject(new Error("Não foi possível ler a resposta do servidor."))};
-  script.src=cfg.API_URL+(cfg.API_URL.includes("?")?"&":"?")+"requestId="+encodeURIComponent(requestId)+"&callback="+encodeURIComponent(cb)+"&_="+Date.now();
+  const timer=setTimeout(()=>finish(new Error("Servidor demorou para responder.")),6000);
+  window[cb]=payload=>{
+   if(payload&&payload.ready)finish(null,payload.result);
+   else finish(new Error("Resposta do servidor ainda não disponível."));
+  };
+  script.onerror=()=>finish(new Error("Não foi possível ler a resposta do servidor."));
+  script.onload=()=>{if(!finished)finish(new Error("Resposta inválida do servidor."))};
+  const url=attempt%2===0?apiUrl():cfg.API_URL;
+  script.src=url+(url.includes("?")?"&":"?")+"requestId="+encodeURIComponent(requestId)+"&callback="+encodeURIComponent(cb)+"&_="+Date.now();
   document.head.appendChild(script);
  });
+}
+async function pollApiResult(id){
+ let last;
+ for(let attempt=0;attempt<5;attempt++){
+  if(attempt)await waitApi(350*attempt);
+  try{return await readApiResult(id,attempt)}catch(e){last=e}
+ }
+ throw last;
 }
 
 async function api(action,payload={}){
@@ -83,7 +98,7 @@ async function api(action,payload={}){
  iframe.setAttribute("aria-hidden","true");
 
  const form=document.createElement("form");
- form.method="POST";form.action=cfg.API_URL;form.target=frameName;form.style.display="none";
+ form.method="POST";form.action=apiUrl();form.target=frameName;form.style.display="none";
  const p=document.createElement("input");p.type="hidden";p.name="payload";p.value=JSON.stringify(body);
  const rid=document.createElement("input");rid.type="hidden";rid.name="requestId";rid.value=id;
  form.appendChild(p);form.appendChild(rid);
@@ -92,18 +107,18 @@ async function api(action,payload={}){
  document.body.appendChild(form);
 
  const j=await new Promise((resolve,reject)=>{
-  let sent=false,done=false;
-  const timer=setTimeout(()=>{if(done)return;done=true;form.remove();iframe.remove();reject(new Error("Não foi possível conectar ao servidor."))},30000);
-  iframe.onload=async()=>{
-   if(!sent||done)return;
-   try{
-    const result=await readApiResult(id);
-    if(done)return;done=true;clearTimeout(timer);form.remove();iframe.remove();resolve(result);
-   }catch(err){
-    if(done)return;done=true;clearTimeout(timer);form.remove();iframe.remove();reject(err);
-   }
+  let sent=false,done=false,reading=false,kick;
+  const finish=(err,result)=>{
+   if(done)return;done=true;clearTimeout(timer);clearTimeout(kick);form.remove();iframe.remove();
+   if(err)reject(err);else resolve(result);
   };
-  setTimeout(()=>{sent=true;form.submit()},0);
+  const timer=setTimeout(()=>finish(new Error("Não foi possível confirmar a resposta do servidor.")),45000);
+  const read=async()=>{
+   if(!sent||done||reading)return;reading=true;
+   try{finish(null,await pollApiResult(id))}catch(err){finish(err)}
+  };
+  iframe.onload=read;
+  setTimeout(()=>{if(done)return;sent=true;try{form.submit();kick=setTimeout(read,1800)}catch(err){finish(err)}},0);
  });
 
  if(!j||!j.ok){
@@ -466,7 +481,42 @@ window.deleteTreino=async id=>{if(!confirm("Apagar este treino?"))return;try{awa
 window.editGrad=id=>{const g=GRADS.find(x=>x.id===id);if(!g)return;$("#gradRow").value=g.id;$("#gradFaixa").value=g.faixa;$("#gradGrau").value=g.grau;$("#gradData").value=g.data;$("#gradTitulo").textContent="Editar graduação";$("#btnCancelarGrad").hidden=false;showView("Evolucao")};
 function clearGrad(){$("#gradRow").value="";$("#gradData").value=today();$("#gradTitulo").textContent="Registrar graduação";$("#btnCancelarGrad").hidden=true}
 $("#btnCancelarGrad").onclick=clearGrad;
-$("#formGrad").onsubmit=async e=>{e.preventDefault();$("#statusGrad").textContent="Salvando...";try{await api("saveGraduacao",{graduacao:{id:$("#gradRow").value,faixa:$("#gradFaixa").value,grau:$("#gradGrau").value,data:$("#gradData").value}});clearGrad();$("#statusGrad").textContent="Graduação salva.";await carregar()}catch(err){$("#statusGrad").textContent=err.message}};
+let savingGrad=false;
+function matchingGrad(rows,grad){
+ return (Array.isArray(rows)?rows:[]).some(x=>x&&(!grad.id||String(x.id)===String(grad.id))&&normTxt(x.faixa)===normTxt(grad.faixa)&&normTxt(x.grau)===normTxt(grad.grau)&&isoDate(x.data)===isoDate(grad.data));
+}
+function applyGradList(j){
+ DATA=(Array.isArray(j.data)?j.data:[]).filter(x=>x&&x.data).map(x=>Object.assign({},x,{data:isoDate(x.data)}));
+ GRADS=(Array.isArray(j.graduacoes)?j.graduacoes:[]).filter(x=>x&&x.data&&x.faixa).map(x=>Object.assign({},x,{data:isoDate(x.data)}));
+ try{if(cacheKey())localStorage.setItem(cacheKey(),JSON.stringify({data:DATA,graduacoes:GRADS,ts:Date.now()}))}catch(_){}
+ preencherFiltros();renderResumo();renderHistorico();renderGrads();
+ const aviso=$("#loadError");if(aviso)aviso.remove();
+}
+$("#formGrad").onsubmit=async e=>{
+ e.preventDefault();if(savingGrad)return;
+ savingGrad=true;
+ const btn=$("#formGrad button[type=submit]"),status=$("#statusGrad");
+ if(btn)btn.disabled=true;
+ const grad={id:$("#gradRow").value,faixa:$("#gradFaixa").value,grau:$("#gradGrau").value,data:$("#gradData").value};
+ try{
+  status.textContent="Verificando graduação...";
+  const before=await api("list");
+  if(matchingGrad(before.graduacoes,grad)){applyGradList(before);clearGrad();status.textContent="Graduação já registrada.";return;}
+  status.textContent="Salvando...";
+  try{await api("saveGraduacao",{graduacao:grad})}
+  catch(err){
+   status.textContent="Verificando se a graduação foi gravada...";
+   let confirmed=null;
+   for(let i=0;i<2;i++){
+    try{if(i)await waitApi(900);const j=await api("list");if(matchingGrad(j.graduacoes,grad)){confirmed=j;break}}catch(_){}
+   }
+   if(confirmed){applyGradList(confirmed);clearGrad();status.textContent="Graduação salva.";return;}
+   throw new Error("Não foi possível confirmar a gravação. "+err.message+" Confira o histórico antes de tentar novamente.");
+  }
+  clearGrad();status.textContent="Graduação salva.";await carregar();
+ }catch(err){status.textContent=err.message}
+ finally{savingGrad=false;if(btn)btn.disabled=false;}
+};
 window.deleteGrad=async id=>{if(!confirm("Apagar este marco de graduação?"))return;try{await api("deleteGraduacao",{id});await carregar()}catch(e){alert(e.message)}};
 
 ["#filtroAno","#filtroMes","#filtroTipo","#filtroLocal"].forEach(s=>$(s).onchange=()=>{visible=PAGE;renderHistorico()});
