@@ -84,11 +84,19 @@ async function pollApiResult(id){
  throw last;
 }
 
-async function api(action,payload={}){
- if(!cfg.API_URL)throw new Error("API ainda não configurada");
- const body=Object.assign({action},payload);
- if(TOKEN&&!["login","register","requestPasswordReset","resetPassword"].includes(action))body.token=TOKEN;
-
+let apiTransport="";
+async function directApi(body){
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
+ try{
+  const response=await fetch(apiUrl(),{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify(body),credentials:"omit",redirect:"follow",cache:"no-store",signal:controller.signal});
+  if(!response.ok)throw new Error("HTTP "+response.status+" do servidor.");
+  const raw=await response.text();let j;
+  try{j=JSON.parse(raw)}catch(_){throw new Error("O Google retornou HTML em vez de JSON. Verifique a implantação pública da API.")}
+  if(!j||typeof j.ok!=="boolean")throw new Error("Resposta inválida da API.");
+  return j;
+ }finally{clearTimeout(timer);}
+}
+async function iframeApi(body){
  const id="r"+Date.now()+"_"+(++API_SEQ)+"_"+Math.random().toString(36).slice(2,10);
  const frameName="jj_api_"+id;
 
@@ -106,7 +114,7 @@ async function api(action,payload={}){
  document.body.appendChild(iframe);
  document.body.appendChild(form);
 
- const j=await new Promise((resolve,reject)=>{
+ return await new Promise((resolve,reject)=>{
   let sent=false,done=false,reading=false,kick;
   const finish=(err,result)=>{
    if(done)return;done=true;clearTimeout(timer);clearTimeout(kick);form.remove();iframe.remove();
@@ -121,6 +129,25 @@ async function api(action,payload={}){
   setTimeout(()=>{if(done)return;sent=true;try{form.submit();kick=setTimeout(read,1800)}catch(err){finish(err)}},0);
  });
 
+}
+async function api(action,payload={}){
+ if(!cfg.API_URL)throw new Error("API ainda não configurada");
+ const body=Object.assign({action},payload);
+ if(TOKEN&&!["login","register","requestPasswordReset","resetPassword"].includes(action))body.token=TOKEN;
+ const safeRead=["list","bootstrap","me"].includes(action);
+ let j;
+ if(safeRead){
+  try{j=await directApi(body);apiTransport="direct"}
+  catch(directError){
+   try{j=await iframeApi(body);apiTransport="iframe"}
+   catch(iframeError){throw new Error("Falha de comunicação com a API. POST: "+(directError.name==="AbortError"?"tempo esgotado":directError.message)+"; retorno: "+iframeError.message)}
+  }
+ }else if(apiTransport==="direct"){
+  j=await directApi(body);
+ }else{
+  j=await iframeApi(body);
+ }
+
  if(!j||!j.ok){
   const err=j&&j.error?j.error:"Erro na API";
   if(err==="AUTH_REQUIRED"||err==="SESSION_EXPIRED"){clearSession();showAuth();throw new Error("Sua sessão expirou. Entre novamente.");}
@@ -128,6 +155,7 @@ async function api(action,payload={}){
  }
  return j;
 }
+
 function saveSession(j){
  TOKEN=j.token||TOKEN;
  if(TOKEN)localStorage.setItem("jj-token",TOKEN);
