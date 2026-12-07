@@ -18,7 +18,7 @@ function doGet(e){
    return ContentService.createTextOutput(safeCb+'('+JSON.stringify(payload)+');')
     .setMimeType(ContentService.MimeType.JAVASCRIPT);
   }
-  return json_({ok:true,service:'jiujitsu-api',version:'3.3'});
+  return json_({ok:true,service:'jiujitsu-api',version:'3.4'});
  }catch(err){return json_({ok:false,error:String(err.message||err)});}
 }
 function doPost(e){
@@ -60,6 +60,7 @@ function dispatch_(b){
   if(a==='saveGraduacao')return salvarGraduacao_(user.userId,b.graduacao||{});
   if(a==='deleteGraduacao')return apagarGraduacao_(user.userId,b.id||b.row);
   if(a==='setupGraduacao')return setupGraduacao_(user.userId,b);
+  if(a==='setInfantil')return setInfantil_(user.userId,b.infantil);
   if(a==='updateProfile')return updateProfile_(user.userId,b);
   if(a==='changePassword')return trocarSenha_(user.userId,b);
   return {ok:false,error:'Ação inválida'};
@@ -94,7 +95,7 @@ function registrar_(b){
 
   const token=createSession_(s,userId);
   const needsSetup=!hasGraduacao_(g,userId);
-  return {ok:true,token,user:{userId,nome,email,academia:'TEGA'},needsSetup,adoptedLegacy};
+  return {ok:true,token,user:{userId,nome,email,academia:'TEGA',infantil:false},needsSetup,adoptedLegacy};
  }finally{lock.releaseLock();}
 }
 
@@ -122,7 +123,7 @@ function auth_(token){
  if(!token)throw new Error('AUTH_REQUIRED');
  const th=hash_(String(token)),cache=CacheService.getScriptCache(),ck='JJ_AUTH_'+th;
  const cached=cache.get(ck);
- if(cached)return JSON.parse(cached);
+ if(cached){const user=JSON.parse(cached);if(typeof user.infantil==='boolean')return user;}
  const {u,s}=sheets_(),now=new Date(),sv=s.getDataRange().getValues();
  let userId='';
  for(let i=sv.length-1;i>=1;i--){
@@ -316,6 +317,24 @@ function revogarSessoes_(s,userId,keepHash){
  CacheService.getScriptCache().removeAll(v.slice(1).filter(r=>String(r[1])===userId).map(r=>'JJ_AUTH_'+String(r[0])));
 }
 
+function setInfantil_(userId,enabled){
+ if(typeof enabled!=='boolean')throw new Error('Preferência inválida');
+ const lock=LockService.getScriptLock();lock.waitLock(20000);
+ try{
+  const {u,s}=sheets_(),v=u.getDataRange().getValues();
+  const row=v.findIndex((r,i)=>i>0&&String(r[0])===userId);
+  if(row<1)throw new Error('Usuário não encontrado');
+  const header=String(u.getRange(1,10).getValue()||'').trim();
+  if(header&&header!=='INFANTIL_16_MENOS')throw new Error('Coluna de perfil indisponível');
+  if(!header)u.getRange(1,10).setValue('INFANTIL_16_MENOS');
+  u.getRange(row+1,10).setValue(enabled);
+  SpreadsheetApp.flush();
+  const keys=s.getDataRange().getValues().slice(1).filter(r=>String(r[1])===userId).map(r=>'JJ_AUTH_'+String(r[0]));
+  if(keys.length)CacheService.getScriptCache().removeAll(keys);
+  v[row][9]=enabled;
+  return {ok:true,user:publicUserRow_(v[row])};
+ }finally{lock.releaseLock();}
+}
 function updateProfile_(userId,b){
  const nome=String(b.nome||'').trim();if(nome.length<2)throw new Error('Informe seu nome');
  const {u}=sheets_(),v=u.getDataRange().getValues();
@@ -333,9 +352,9 @@ function hasGraduacao_(g,userId){
  if(g.getLastRow()<2)return false;
  return g.getRange(2,1,g.getLastRow()-1,5).getValues().some(r=>String(r[1])===userId&&r[2]&&r[4]);
 }
-function rowUser_(r){return {userId:String(r[0]),nome:String(r[1]||''),email:String(r[2]||''),academia:String(r[5]||'TEGA')};}
+function rowUser_(r){return {userId:String(r[0]),nome:String(r[1]||''),email:String(r[2]||''),academia:String(r[5]||'TEGA'),infantil:r[9]===true||String(r[9])==='1'||String(r[9]).toUpperCase()==='TRUE'};}
 function publicUserRow_(r){return rowUser_(r);}
-function publicUser_(u){return {userId:u.userId,nome:u.nome,email:u.email,academia:u.academia||'TEGA'};}
+function publicUser_(u){return {userId:u.userId,nome:u.nome,email:u.email,academia:u.academia||'TEGA',infantil:u.infantil===true};}
 function normalEmail_(s){return String(s||'').trim().toLowerCase();}
 function hash_(s){return Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,String(s),Utilities.Charset.UTF_8)).replace(/=+$/,'');}
 function dateIso_(v){
