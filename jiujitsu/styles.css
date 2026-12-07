@@ -96,3 +96,6 @@
 .import-table-wrap th,.import-table-wrap td{padding:9px 10px;border-bottom:1px solid #20262e;text-align:left;white-space:nowrap}
 .import-table-wrap th{color:#8fb8ff;background:#0d1116}
 @media(max-width:420px){.import-actions{grid-template-columns:1fr}}
+
+/* Preferencia de graduacao infantil */
+.infantil-option{display:flex;align-items:center;gap:10px;font-size:14px;color:inherit;padding:12px 0;cursor:pointer}.infantil-option input[type=checkbox]{width:20px;height:20px;margin:0;padding:0;flex:0 0 auto;accent-color:#2b78ff}.infantil-option small{display:block;font-size:12px;color:#8e9aa8;margin-top:3px}#infantilStatus{margin:0 0 6px;min-height:0}
