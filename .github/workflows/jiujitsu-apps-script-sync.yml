@@ -41,7 +41,7 @@ jobs:
           chmod 600 "$HOME/.clasprc.json"
 
       - name: Configurar projeto
-        run: printf '{"scriptId":"1niahvqKlDNCcAoBkhjJG6XJgpWmJ83Oi2-pCo9De6ZXZ-Bv8xbYAgiVr","rootDir":"."}\n' > .clasp.json
+        run: printf '{"scriptId":"1iyhYwdeFSjzPutcs2nLG3wW6j6eKLT3vZlf6kTJ69o6YKx46bQFakrxj","rootDir":"."}\n' > .clasp.json
 
       - name: Enviar codigo
         run: clasp push --force
