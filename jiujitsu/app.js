@@ -156,11 +156,46 @@ async function api(action,payload={}){
  return j;
 }
 
+const ADULT_BELTS=["BRANCA","AZUL","ROXA","MARROM","PRETA"];
+const CHILD_BELTS=["CINZA","AMARELA","LARANJA","VERDE"];
+function infantilEnabled(){return CURRENT_USER?.infantil===true}
+function populateBelts(sel,enabled,existing=""){
+ const el=$(sel);if(!el)return;
+ const prev=existing||el.value;
+ const belts=enabled?["BRANCA",...CHILD_BELTS,...ADULT_BELTS.slice(1)]:ADULT_BELTS.slice();
+ if(existing&&!belts.includes(existing))belts.splice(1,0,existing);
+ el.replaceChildren(...belts.map(b=>new Option(b,b)));
+ el.value=belts.includes(prev)?prev:"BRANCA";
+}
+function syncInfantil(){
+ const enabled=infantilEnabled(),p=$("#perfilInfantil"),q=$("#setupInfantil");
+ if(p){p.checked=enabled;p.disabled=!CURRENT_USER}
+ if(q)q.checked=enabled;
+ const editing=GRADS.find(x=>String(x.id)===String($("#gradRow").value));
+ populateBelts("#gradFaixa",enabled,editing?.faixa||"");
+ populateBelts("#setupFaixa",enabled);
+}
+async function saveInfantil(enabled){
+ const j=await api("setInfantil",{infantil:enabled});
+ if(!j.user||j.user.infantil!==enabled)throw new Error("Não foi possível confirmar a preferência.");
+ CURRENT_USER=j.user;
+ try{const key=cacheKey();if(key){const old=JSON.parse(localStorage.getItem(key)||"{}");localStorage.setItem(key,JSON.stringify({...old,user:CURRENT_USER}));}}catch(_){}
+ syncInfantil();
+}
+$("#perfilInfantil").onchange=async e=>{
+ const input=e.currentTarget,status=$("#infantilStatus"),enabled=input.checked;
+ input.disabled=true;status.textContent="Salvando...";
+ try{await saveInfantil(enabled);status.textContent="Preferência salva."}
+ catch(err){syncInfantil();status.textContent=err.message}
+ finally{input.disabled=!CURRENT_USER}
+};
+$("#setupInfantil").onchange=e=>populateBelts("#setupFaixa",e.currentTarget.checked);
 function saveSession(j){
  TOKEN=j.token||TOKEN;
  if(TOKEN)localStorage.setItem("jj-token",TOKEN);
  if(j.user){
   CURRENT_USER=j.user;
+  syncInfantil();
   if(j.user.userId)localStorage.setItem("jj-user-id",j.user.userId);
  }
 }
@@ -177,6 +212,7 @@ function showAuth(){
 function showSetup(){
  hideBoot();
  $("#authShell").hidden=true;$("#setupShell").hidden=false;$("#appShell").hidden=true;
+ syncInfantil();
 }
 function showApp(){
  hideBoot();
@@ -185,6 +221,7 @@ function showApp(){
   $("#perfilNome").textContent=CURRENT_USER.nome||"—";
   $("#perfilEmail").textContent=CURRENT_USER.email||"";
  }
+ syncInfantil();
  showView("Resumo");
 }
 async function enterApp(){
@@ -203,7 +240,7 @@ $("#formLogin").onsubmit=async e=>{
    showApp();
    DATA=(Array.isArray(j.data)?j.data:[]).filter(x=>x&&x.data).map(x=>Object.assign({},x,{data:isoDate(x.data)}));
    GRADS=(Array.isArray(j.graduacoes)?j.graduacoes:[]).filter(x=>x&&x.data&&x.faixa).map(x=>Object.assign({},x,{data:isoDate(x.data)}));
-   try{if(cacheKey())localStorage.setItem(cacheKey(),JSON.stringify({data:DATA,graduacoes:GRADS,ts:Date.now()}))}catch(_){}
+   try{if(cacheKey())localStorage.setItem(cacheKey(),JSON.stringify({data:DATA,graduacoes:GRADS,user:CURRENT_USER,ts:Date.now()}))}catch(_){}
    preencherFiltros();renderResumo();renderHistorico();renderGrads();
   }
  }catch(err){$("#authStatus").textContent=err.message}
@@ -255,8 +292,9 @@ $("#setupGrau").onchange=()=>{
 $("#formSetup").onsubmit=async e=>{
  e.preventDefault();$("#setupStatus").textContent="Salvando...";
  try{
-  const grau=$("#setupGrau").value;
-  await api("setupGraduacao",{faixa:$("#setupFaixa").value,grau,dataFaixa:$("#setupDataFaixa").value,dataGrau:grau==="INÍCIO"?$("#setupDataFaixa").value:$("#setupDataGrau").value});
+  const grau=$("#setupGrau").value,faixa=$("#setupFaixa").value,enabled=$("#setupInfantil").checked;
+  if(enabled!==infantilEnabled())await saveInfantil(enabled);
+  await api("setupGraduacao",{faixa,grau,dataFaixa:$("#setupDataFaixa").value,dataGrau:grau==="INÍCIO"?$("#setupDataFaixa").value:$("#setupDataGrau").value});
   $("#setupStatus").textContent="";
   await enterApp();
  }catch(err){$("#setupStatus").textContent=err.message}
@@ -311,7 +349,7 @@ function grauNumero(grau){
 function renderBeltIcon(target,faixa,grau){
  const el=$(target);if(!el)return;
  const f=normTxt(faixa),g=grauNumero(grau);
- const colors={BRANCA:"#f4f4f4",AZUL:"#2b78ff",ROXA:"#7a3db8",MARROM:"#6b3f22",PRETA:"#111111"};
+ const colors={BRANCA:"#f4f4f4",CINZA:"#9ca3af",AMARELA:"#f5cc30",LARANJA:"#f28a22",VERDE:"#2c9c53",AZUL:"#2b78ff",ROXA:"#7a3db8",MARROM:"#6b3f22",PRETA:"#111111"};
  el.style.setProperty("--belt",colors[f]||"#2b78ff");
  el.style.setProperty("--rank",f==="PRETA"?"#d8171f":"#090a0c");
  el.innerHTML="";
@@ -391,7 +429,7 @@ async function carregar(tentativa=0){
   const j=await api("list");
   DATA=(Array.isArray(j.data)?j.data:[]).filter(x=>x&&x.data).map(x=>Object.assign({},x,{data:isoDate(x.data)}));
   GRADS=(Array.isArray(j.graduacoes)?j.graduacoes:FALLBACK_GRADS).filter(x=>x&&x.data&&x.faixa).map(x=>Object.assign({},x,{data:isoDate(x.data)}));
-  try{if(cacheKey())localStorage.setItem(cacheKey(),JSON.stringify({data:DATA,graduacoes:GRADS,ts:Date.now()}))}catch(_){}
+  try{if(cacheKey())localStorage.setItem(cacheKey(),JSON.stringify({data:DATA,graduacoes:GRADS,user:CURRENT_USER,ts:Date.now()}))}catch(_){}
   preencherFiltros();renderResumo();renderHistorico();renderGrads();
   const aviso=$("#loadError");if(aviso)aviso.remove();
  }catch(e){
@@ -506,8 +544,8 @@ $("#btnCancelarEdicao").onclick=clearTreino;
 $("#formTreino").onsubmit=async e=>{e.preventDefault();$("#status").textContent="Salvando...";try{await api($("#treinoId").value?"update":"save",{treino:{id:$("#treinoId").value,data:$("#data").value,local:$("#local").value.trim()||"TEGA",tipo:$("#tipo").value,observacao:$("#obs").value.trim()}});clearTreino();$("#status").textContent="Treino salvo.";await carregar()}catch(err){$("#status").textContent=err.message}};
 window.deleteTreino=async id=>{if(!confirm("Apagar este treino?"))return;try{await api("delete",{id});await carregar()}catch(e){alert(e.message)}};
 
-window.editGrad=id=>{const g=GRADS.find(x=>x.id===id);if(!g)return;$("#gradRow").value=g.id;$("#gradFaixa").value=g.faixa;$("#gradGrau").value=g.grau;$("#gradData").value=g.data;$("#gradTitulo").textContent="Editar graduação";$("#btnCancelarGrad").hidden=false;showView("Evolucao")};
-function clearGrad(){$("#gradRow").value="";$("#gradData").value=today();$("#gradTitulo").textContent="Registrar graduação";$("#btnCancelarGrad").hidden=true}
+window.editGrad=id=>{const g=GRADS.find(x=>x.id===id);if(!g)return;$("#gradRow").value=g.id;populateBelts("#gradFaixa",infantilEnabled(),g.faixa);$("#gradGrau").value=g.grau;$("#gradData").value=g.data;$("#gradTitulo").textContent="Editar graduação";$("#btnCancelarGrad").hidden=false;showView("Evolucao")};
+function clearGrad(){$("#gradRow").value="";populateBelts("#gradFaixa",infantilEnabled());$("#gradData").value=today();$("#gradTitulo").textContent="Registrar graduação";$("#btnCancelarGrad").hidden=true}
 $("#btnCancelarGrad").onclick=clearGrad;
 let savingGrad=false;
 function matchingGrad(rows,grad){
@@ -516,7 +554,7 @@ function matchingGrad(rows,grad){
 function applyGradList(j){
  DATA=(Array.isArray(j.data)?j.data:[]).filter(x=>x&&x.data).map(x=>Object.assign({},x,{data:isoDate(x.data)}));
  GRADS=(Array.isArray(j.graduacoes)?j.graduacoes:[]).filter(x=>x&&x.data&&x.faixa).map(x=>Object.assign({},x,{data:isoDate(x.data)}));
- try{if(cacheKey())localStorage.setItem(cacheKey(),JSON.stringify({data:DATA,graduacoes:GRADS,ts:Date.now()}))}catch(_){}
+ try{if(cacheKey())localStorage.setItem(cacheKey(),JSON.stringify({data:DATA,graduacoes:GRADS,user:CURRENT_USER,ts:Date.now()}))}catch(_){}
  preencherFiltros();renderResumo();renderHistorico();renderGrads();
  const aviso=$("#loadError");if(aviso)aviso.remove();
 }
@@ -573,19 +611,21 @@ async function bootstrap(){
  try{cached=cacheKey()?JSON.parse(localStorage.getItem(cacheKey())||"null"):null}catch(_){}
  if(cached&&Array.isArray(cached.data)){
   DATA=cached.data;GRADS=Array.isArray(cached.graduacoes)?cached.graduacoes:[];
+  if(cached.user&&cached.user.userId===localStorage.getItem("jj-user-id"))CURRENT_USER=cached.user;
   showApp();preencherFiltros();renderResumo();renderHistorico();renderGrads();
  }
 
  try{
   const j=await api("bootstrap");
   CURRENT_USER=j.user;
+  syncInfantil();
   $("#perfilNome").textContent=CURRENT_USER.nome||"—";$("#perfilEmail").textContent=CURRENT_USER.email||"";
   const grads=Array.isArray(j.graduacoes)?j.graduacoes:[];
   if(!grads.length){showSetup();return;}
   showApp();
   DATA=(Array.isArray(j.data)?j.data:[]).filter(x=>x&&x.data).map(x=>Object.assign({},x,{data:isoDate(x.data)}));
   GRADS=grads.filter(x=>x&&x.data&&x.faixa).map(x=>Object.assign({},x,{data:isoDate(x.data)}));
-  try{if(cacheKey())localStorage.setItem(cacheKey(),JSON.stringify({data:DATA,graduacoes:GRADS,ts:Date.now()}))}catch(_){}
+  try{if(cacheKey())localStorage.setItem(cacheKey(),JSON.stringify({data:DATA,graduacoes:GRADS,user:CURRENT_USER,ts:Date.now()}))}catch(_){}
   preencherFiltros();renderResumo();renderHistorico();renderGrads();
  }catch(e){
   if(!cached){if(TOKEN)$("#authStatus").textContent=e.message;showAuth();}
