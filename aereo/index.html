@@ -1,61 +1,107 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#172221"><title>ÁS DOS CÉUS | Duelo de biplanos</title><script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script><style>
 *{box-sizing:border-box}body{margin:0;background:#101918;color:#ece5d4;font:14px system-ui,sans-serif}main{max-width:760px;margin:auto;padding:9px 10px 24px}header{text-align:center;padding:20px 5px}header h1{font:bold 36px Georgia,serif;letter-spacing:3px;color:#ebd8aa;margin:4px 0}header small{letter-spacing:3px;text-transform:uppercase;color:#9ba99f;font-size:10px}.panel{background:#1a2928;border:1px solid #3c514b;border-radius:10px;padding:12px;margin-bottom:7px}h2{font: bold 21px Georgia;margin:0 0 10px;color:#e6d2a8}p{color:#bac9bf;line-height:1.5;margin:8px 0}button,input{font:inherit;color:inherit;border:1px solid #5a6a60;border-radius:7px;min-height:42px;padding:9px;background:#253a37}button{cursor:pointer;touch-action:manipulation}button:disabled{opacity:.42}button.primary{background:#e4c991;border-color:#e4c991;color:#24322c;font-weight:800}button.active{background:#46584a;border-color:#ead6a2;box-shadow:inset 0 0 0 1px #ead6a2}button.wide,input{width:100%;margin-top:7px}input{background:#111d1b;margin-bottom:12px}input[aria-invalid=true]{border-color:#ff9b88}label{display:block;margin-top:8px}.row{display:flex;gap:6px;align-items:center;justify-content:space-between}.small{font-size:11px;color:#b8c9bd}.code{font:bold 34px monospace;letter-spacing:5px;text-align:center;color:#efd5a0;padding:12px}.tag{font-size:10px;color:#c9d4bf;border:1px solid #526659;border-radius:20px;padding:4px 7px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}.pilot{padding:6px 8px;background:#13211f;border:1px solid #44594c;border-radius:6px;min-width:0}.pilot b{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.hp{display:flex;gap:3px;margin:5px 0}.hp i{height:6px;flex:1;background:#395045;border-radius:2px}.hp i.live{background:#9ecf99}.pilot:last-child .hp i.live{background:#d6a183}.info{font-size:10px;color:#c1cbb9}.scene{position:relative;overflow:hidden;background:#87a6b3;border:1px solid #536c65;border-radius:9px;box-shadow:0 6px 20px #0006}canvas{display:block;width:100%;aspect-ratio:1.62;max-height:47dvh;min-height:178px}.scene .caption{position:absolute;left:8px;top:8px;background:#14221de8;padding:4px 7px;font-size:10px;font-weight:bold;letter-spacing:.8px;border-radius:4px;color:#e9dab6}.scene .contact{position:absolute;right:8px;top:8px;background:#14221de8;border-radius:4px;font-size:10px;padding:4px 7px;color:#f5deae}.look{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:5px}.look button{min-height:32px;padding:5px;font-size:11px}.moves{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.moves button{min-height:49px;padding:4px;font-size:10px;line-height:1.2}.moves b{display:block;font-size:23px;line-height:1.15;color:#e5d2a2}.moves button span{display:block}#choice{font-size:11px;margin:5px 0;min-height:14px;text-align:center;color:#ead4a5}#status{font-size:12px;line-height:1.3;text-align:center;color:#f1dbab;min-height:22px;padding:3px}#last{font-size:12px;background:#1d3029;padding:7px;border-radius:7px;margin:6px 0}#last strong{color:#e9d1a0}.result{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px}.result div{padding:5px;border:1px solid #42584a;border-radius:5px}.result b{display:block;font-size:11px}.result small{font-size:10px;color:#e8b99b}#end{font: bold 25px Georgia;text-align:center;color:#e8d1a4;padding:12px}.log{padding:7px 0;border-bottom:1px solid #3f514a;font-size:12px}details{font-size:12px;color:#bac8b9;line-height:1.5}summary{cursor:pointer}.playing header{display:none}.playing .panel{padding:7px}.playing main{padding-top:4px}#replay{min-height:28px;padding:3px 7px;font-size:10px}[hidden]{display:none!important}@media(min-width:580px){.moves{grid-template-columns:repeat(6,minmax(0,1fr))}}@media(max-height:700px){.playing canvas{max-height:38dvh}.moves button{min-height:43px}.moves b{font-size:19px}}@media(orientation:landscape) and (max-height:520px){.playing main{max-width:1100px}.playing #arenaBody{display:grid;grid-template-columns:1.15fr 1fr;gap:7px}.playing canvas{max-height:65dvh}.playing #controls{align-self:start}.playing .moves{grid-template-columns:repeat(4,1fr)}}
-</style></head><body><main><header><small>1917 · Combate aéreo tático</small><h1>ÁS DOS CÉUS</h1><small>Domine o céu. Encontre o adversário.</small></header>
+.elevation{display:flex;align-items:center;gap:4px;margin-top:4px}.elevation span{font-size:10px;color:#b8c9bd}.elevation button{flex:1;min-height:26px;padding:3px;font-size:10px}.moves button{min-height:45px}.moves b{font-size:20px}@media(min-width:580px){.moves{grid-template-columns:repeat(5,minmax(0,1fr))}}</style></head><body><main><header><small>1917 · Combate aéreo tático</small><h1>ÁS DOS CÉUS</h1><small>Domine o céu. Encontre o adversário.</small></header>
 <section class="panel" id="lobby"><h2>Esquadrilha de combate</h2><p>Dois pilotos, decisões secretas e uma nova visão da cabine a cada rodada.</p><label for="name">Seu nome (obrigatório)</label><input id="name" maxlength="24" autocomplete="nickname" placeholder="Nome do piloto" required><button id="create" class="wide primary">Criar duelo online</button><label for="code">Código da sala</label><input id="code" maxlength="8" placeholder="8 caracteres" style="text-transform:uppercase"><button id="join" class="wide">Entrar na sala</button><button id="solo" class="wide">Treinar contra computador</button><p class="small">O anfitrião deve voltar à mesma aba após compartilhar o convite.</p></section>
 <section id="waiting" class="panel" hidden><h2>Sala de combate</h2><div class="code" id="room"></div><p id="waitText">Aguardando piloto...</p><button id="share" class="wide primary">Enviar pelo WhatsApp</button><button id="copy" class="wide">Copiar convite</button><button id="cancel" class="wide">Cancelar</button></section>
 <div id="status" role="status" aria-live="polite"></div>
-<section class="panel" id="game" hidden><div class="row"><span class="tag" id="mode"></span><b id="round"></b><button id="exit" style="min-height:28px;padding:3px 8px;font-size:11px">Sair</button></div><div id="pilots" class="stats"></div><div id="arenaBody"><div><div class="scene"><canvas id="sky" aria-label="Vista da cabine do biplano"></canvas><span id="viewLabel" class="caption">VISTA FRONTAL</span><span id="contact" class="contact"></span></div><div class="look" id="look"><button data-look="-2" title="Traseira esquerda">↙ Trás E</button><button data-look="-1" title="Frente esquerda">↖ Esq.</button><button data-look="0" class="active">↑ Frente</button><button data-look="1" title="Frente direita">↗ Dir.</button><button data-look="2" title="Traseira direita">↘ Trás D</button><button data-look="3">↓ Atrás</button></div><div id="last" hidden><div class="row"><strong id="lastTitle"></strong><button id="replay">Rever antes</button></div><div class="result" id="result"></div></div></div>
+<section class="panel" id="game" hidden><div class="row"><span class="tag" id="mode"></span><b id="round"></b><button id="exit" style="min-height:28px;padding:3px 8px;font-size:11px">Sair</button></div><div id="pilots" class="stats"></div><div id="arenaBody"><div><div class="scene"><canvas id="sky" aria-label="Vista da cabine do biplano"></canvas><span id="viewLabel" class="caption">VISTA FRONTAL</span><span id="contact" class="contact"></span></div><div class="look" id="look"><button data-look="-2" title="Traseira esquerda">↙ Trás E</button><button data-look="-1" title="Frente esquerda">↖ Esq.</button><button data-look="0" class="active">↑ Frente</button><button data-look="1" title="Frente direita">↗ Dir.</button><button data-look="2" title="Traseira direita">↘ Trás D</button><button data-look="3">↓ Atrás</button></div><div id="elevation" class="elevation"><span>Olhar</span><button data-pitch="1">↑ Acima</button><button data-pitch="0" class="active">Horizonte</button><button data-pitch="-1">↓ Abaixo</button></div><div id="last" hidden><div class="row"><strong id="lastTitle"></strong><button id="replay">Rever antes</button></div><div class="result" id="result"></div></div></div>
 <div id="controls"><div class="small" style="margin:5px 0">Escolha sua manobra · disparo automático</div><div class="moves" id="moves"></div><div id="choice"></div><button id="confirm" class="primary wide" disabled>Confirmar manobra</button></div></div><div id="end" hidden></div><button id="again" class="primary wide" hidden>Revanche</button></section>
-<section class="panel" id="report" hidden><details><summary>Diário de voo</summary><div id="history"></div></details></section><section class="panel"><details><summary>Como pilotar</summary><p>7 pontos de integridade. Uma manobra por rodada. Os dois pilotos confirmam em segredo e os aviões mudam de posição juntos. O motor dispara automaticamente se o adversário estiver na frente, à mesma altitude, dentro da mira e do alcance de jogo (até quatro casas invisíveis). Acerto próximo causa 2; distante, 1. Você pode olhar em seis direções ao redor do avião, sem gastar a manobra. Altitude de 1 a 5, velocidade de 1 a 2. Sem radar, mapa, sorte nos disparos ou localização revelada fora da visão. Após 40 rodadas vence quem tiver mais integridade. Empate se igual. As duas aeronaves têm regras idênticas.</p></details></section></main>
+<section class="panel" id="report" hidden><details><summary>Diário de voo</summary><div id="history"></div></details></section><section class="panel"><details><summary>Como pilotar</summary><p>7 pontos de integridade. Uma manobra por rodada. Os dois pilotos confirmam em segredo. As trajetórias são contínuas, em arcos com velocidade variável. Os tiros são calculados durante a trajetória simultânea, com no máximo um acerto por piloto a cada rodada. Acerto próximo causa 2; distante, 1. Você pode olhar em seis direções e três elevações, sem gastar a manobra. Altitude de 1 a 5, velocidade de 0,72 a 2,65 (unidades do jogo). Curvas fechadas e tesouras perdem velocidade; mergulhos e aceleração ganham velocidade. Sem radar, mapa, sorte nos disparos ou localização revelada fora da visão. Após 40 rodadas vence quem tiver mais integridade. Empate se igual. As duas aeronaves têm regras idênticas.</p></details></section></main>
 <script>
 'use strict';
 
-const DIR=[[1,0],[0,1],[-1,1],[-1,0],[0,-1],[1,-1]];
-const MOD=n=>((n%6)+6)%6;
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const MAN={
-straight:{name:'Reto',icon:'↑',turn:0,desc:'Mantém rumo e velocidade'},
-left:{name:'Curva E',icon:'↖',turn:-1,desc:'Vira 60° à esquerda'},
-right:{name:'Curva D',icon:'↗',turn:1,desc:'Vira 60° à direita'},
-hardL:{name:'Fechada E',icon:'↶',turn:-2,slow:true,desc:'Vira 120°; perde velocidade'},
-hardR:{name:'Fechada D',icon:'↷',turn:2,slow:true,desc:'Vira 120°; perde velocidade'},
-returnL:{name:'Retorno E',icon:'⤺',turn:-3,slow:true,desc:'Inverte o rumo'},
-returnR:{name:'Retorno D',icon:'⤻',turn:3,slow:true,desc:'Inverte o rumo'},
-climb:{name:'Subir',icon:'⇡',turn:0,dz:1,slow:true,desc:'Ganha um nível de altitude'},
-dive:{name:'Mergulhar',icon:'⇣',turn:0,dz:-1,fast:true,desc:'Desce e ganha velocidade'},
-loop:{name:'Looping',icon:'⟳',turn:3,dz:1,slow:true,desc:'Inverte rumo e sobe'},
-fast:{name:'Acelerar',icon:'▲',turn:0,fast:true,desc:'Avança duas casas'},
-slow:{name:'Desacelerar',icon:'▼',turn:0,slow:true,desc:'Avança uma casa'}
-};
-function plane(q,r,h){return {q,r,h,z:3,speed:1,hp:7}}
-function initial(){return {round:1,p:[plane(-3,0,0),plane(3,0,3)],history:[],winner:null}}
-function xy(p){return [p.q+p.r*.5,p.r*Math.sqrt(3)/2]}
-function relative(a,b,look=0){const [ax,ay]=xy(a),[bx,by]=xy(b),dx=bx-ax,dy=by-ay,ang=(a.h+look)*Math.PI/3;return {x:-Math.sin(ang)*dx+Math.cos(ang)*dy,y:(b.z-a.z)*.7,z:Math.cos(ang)*dx+Math.sin(ang)*dy,dist:Math.hypot(dx,dy),dh:(b.h-a.h-look)*Math.PI/3}}
-function move(p,k){const m=MAN[k];if(!m)throw Error('Manobra inválida');const h=MOD(p.h+m.turn),speed=m.fast?2:m.slow?1:p.speed,z=clamp(p.z+(m.dz||0),1,5),d=DIR[h];return {...p,h,speed,z,q:p.q+d[0]*speed,r:p.r+d[1]*speed}}
-function shot(a,b){const t=relative(a,b);if(t.z<.5||t.dist>4.05||Math.abs(a.z-b.z)>0||Math.abs(t.x)>t.z*.38)return 0;return t.dist<=2.05?2:1}
-function resolve(s,actions){if(s.winner!==null||actions.length!==2||actions.some(a=>!Object.hasOwn(MAN,a)))throw Error('Rodada inválida');const p=s.p.map((x,i)=>move(x,actions[i])),damage=[shot(p[1],p[0]),shot(p[0],p[1])];p.forEach((x,i)=>x.hp=Math.max(0,x.hp-damage[i]));const winner=p[0].hp===0&&p[1].hp===0?'draw':p[0].hp===0?1:p[1].hp===0?0:s.round===40?(p[0].hp===p[1].hp?'draw':p[0].hp>p[1].hp?0:1):null;return {round:s.round+1,p,winner,history:[{round:s.round,actions,damage,before:s.p.map(x=>({...x})),after:p.map(x=>({...x}))},...s.history].slice(0,40)}}
-function bot(s){const a=s.p[1],b=s.p[0],keys=Object.keys(MAN);const predicted=move(b,'straight');return keys.map(k=>{const n=move(a,k),t=relative(n,predicted);return {k,v:shot(n,predicted)*8-Math.abs(Math.atan2(t.x,t.z))*1.8-t.dist*.28-Math.abs(n.z-predicted.z)*1.3+Math.random()*2}}).sort((a,b)=>b.v-a.v)[0].k}
 
+const PI=Math.PI,RAD=PI/180,SECTOR=PI/3,STEPS=16;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+const MAN={
+straight:{name:'Reto',icon:'↑',turn:0,acc:.12,desc:'Mantém rumo e recupera velocidade'},
+left:{name:'Curva E',icon:'↖',turn:-45,acc:-.12,desc:'Curva em arco de 45° à esquerda'},
+right:{name:'Curva D',icon:'↗',turn:45,acc:-.12,desc:'Curva em arco de 45° à direita'},
+hardL:{name:'Fechada E',icon:'↶',turn:-90,acc:-.42,desc:'Curva de 90° à esquerda; perde velocidade'},
+hardR:{name:'Fechada D',icon:'↷',turn:90,acc:-.42,desc:'Curva de 90° à direita; perde velocidade'},
+returnL:{name:'Retorno E',icon:'⤺',turn:-180,acc:-.55,desc:'Meia-volta em arco pela esquerda'},
+returnR:{name:'Retorno D',icon:'⤻',turn:180,acc:-.55,desc:'Meia-volta em arco pela direita'},
+climb:{name:'Subir',icon:'⇡',turn:0,dz:.8,acc:-.38,desc:'Sobe e perde velocidade'},
+dive:{name:'Mergulhar',icon:'⇣',turn:0,dz:-.8,acc:.55,desc:'Desce e ganha velocidade'},
+loop:{name:'Looping',icon:'⟳',turn:180,dz:.45,acc:-.48,vertical:true,desc:'Retorno vertical, termina mais alto e lento'},
+fast:{name:'Acelerar',icon:'▲',turn:0,acc:.58,desc:'Aumenta a velocidade progressivamente'},
+slow:{name:'Desacelerar',icon:'▼',turn:0,acc:-.65,desc:'Reduz avanço; pode provocar ultrapassagem'},
+rollL:{name:'Tonel E',icon:'⟲',turn:0,slip:-.72,acc:-.20,desc:'Desloca à esquerda sem mudar o rumo'},
+rollR:{name:'Tonel D',icon:'⟳',turn:0,slip:.72,acc:-.20,desc:'Desloca à direita sem mudar o rumo'},
+scissorL:{name:'Tesoura E',icon:'⤴',turn:-45,slip:-.42,acc:-.72,desc:'Freia e quebra para a esquerda'},
+scissorR:{name:'Tesoura D',icon:'⤵',turn:45,slip:.42,acc:-.72,desc:'Freia e quebra para a direita'}
+};
+function plane(q,r,h){return {q,r,h,z:3,speed:1.65,hp:7}}
+function initial(){return {round:1,p:[plane(-3.2,0,0),plane(3.2,0,PI)],history:[],winner:null}}
+function relative(a,b,look=0,pitch=0){
+ const dx=b.q-a.q,dy=b.r-a.r,ang=a.h+look*SECTOR,up=(b.z-a.z)*1.12,forward=Math.cos(ang)*dx+Math.sin(ang)*dy;
+ return {x:-Math.sin(ang)*dx+Math.cos(ang)*dy,y:up*Math.cos(pitch)-forward*Math.sin(pitch),z:forward*Math.cos(pitch)+up*Math.sin(pitch),dist:Math.hypot(dx,dy,up),dh:wrap(b.h-ang),pitch};
+}
+function flight(p,k){
+ const m=MAN[k];if(!m)throw Error('Manobra inválida');
+ const speed=clamp(p.speed+m.acc,.72,2.65),turn=m.turn*RAD,z=clamp(p.z+(m.dz||0),1,5);
+ let q=p.q,r=p.r;const frames=[{...p}];
+ for(let i=1;i<=STEPS;i++){
+  const t=(i-.5)/STEPS,heading=p.h+turn*t,v=p.speed+(speed-p.speed)*t,forward=m.vertical?v*Math.cos(t*PI):v,sideways=(m.slip||0)*PI/2*Math.sin(PI*t);
+  q+=(Math.cos(m.vertical?p.h:heading)*forward-Math.sin(heading)*sideways)/STEPS;
+  r+=(Math.sin(m.vertical?p.h:heading)*forward+Math.cos(heading)*sideways)/STEPS;
+  const u=i/STEPS,h=wrap(p.h+turn*u),alt=m.vertical?clamp(p.z+(z-p.z)*u+Math.sin(PI*u)*.62,1,5):p.z+(z-p.z)*u;
+  frames.push({...p,q,r,h,z:alt,speed:p.speed+(speed-p.speed)*u});
+ }
+ return frames;
+}
+function move(p,k){return flight(p,k)[STEPS]}
+function shot(a,b){const t=relative(a,b);if(t.z<.48||t.dist>4.4||Math.abs(t.y)>t.z*.20+.12||Math.abs(t.x)>t.z*.27)return 0;return t.dist<=2.15?2:1}
+function visibleContact(t){return t.z>.30&&t.dist<14&&Math.abs(t.x/t.z)<.62&&Math.abs(t.y/t.z)<.40}
+function resolve(s,actions){
+ if(s.winner!==null||actions.length!==2||actions.some(a=>!Object.hasOwn(MAN,a)))throw Error('Rodada inválida');
+ const flights=s.p.map((x,i)=>flight(x,actions[i])),damage=[0,0],impacts=[null,null];
+ for(let n=1;n<=STEPS;n++){const a=flights[0][n],b=flights[1][n];for(let i=0;i<2;i++){const d=i===0?shot(b,a):shot(a,b);if(d>damage[i]){damage[i]=d;impacts[i]={step:n,p:[{...a},{...b}]}}}}
+ const p=flights.map((a,i)=>({...a[STEPS],hp:Math.max(0,s.p[i].hp-damage[i])}));
+ const winner=p[0].hp===0&&p[1].hp===0?'draw':p[0].hp===0?1:p[1].hp===0?0:s.round===40?(p[0].hp===p[1].hp?'draw':p[0].hp>p[1].hp?0:1):null;
+ return {round:s.round+1,p,winner,history:[{round:s.round,actions,damage,impacts,before:s.p.map(x=>({...x})),after:p.map(x=>({...x}))},...s.history].slice(0,40)};
+}
+function observe(a,b){
+ for(const look of [0,-1,1,-2,2,3])for(const pitch of [0,-PI/4,PI/4]){
+  const t=relative(a,b,look,pitch);if(!visibleContact(t))continue;
+  const forward=t.z*Math.cos(pitch)-t.y*Math.sin(pitch),vertical=t.y*Math.cos(pitch)+t.z*Math.sin(pitch),ang=wrap(look*SECTOR+Math.atan2(t.x,forward));
+  return {bearing:Math.round(ang/(15*RAD))*15*RAD,dist:clamp(Math.round(Math.hypot(t.x,forward)*2)/2,.5,14),alt:Math.round(vertical/1.12*2)/2,heading:Math.round(wrap(b.h-a.h)/(PI/4))*PI/4};
+ }
+ return null;
+}
+function bot(s,rng=Math.random){
+ const a=s.p[1],obs=observe(a,s.p[0]),prev=s.history[0]?.actions[1],keys=Object.keys(MAN);
+ if(!obs){const list=['left','right','hardL','hardR','straight','climb','dive','returnL','returnR'].filter(k=>k!==prev&&!(k==='climb'&&a.z>=4.8)&&!(k==='dive'&&a.z<=1.2));return list[Math.floor(rng()*list.length)]}
+ const angle=a.h+obs.bearing,estimate={q:a.q+Math.cos(angle)*obs.dist,r:a.r+Math.sin(angle)*obs.dist,h:wrap(a.h+obs.heading),z:clamp(a.z+obs.alt,1,5),speed:1.65,hp:7};
+ const predicted=['straight','left','right','slow','fast'].map(k=>flight(estimate,k));
+ return keys.map(k=>{
+  const own=flight(a,k),n=own[STEPS];let total=0;
+  for(const other of predicted){const e=other[STEPS],t=relative(n,e);let hit=0,risk=0;for(let i=1;i<=STEPS;i++){hit=Math.max(hit,shot(own[i],other[i]));risk=Math.max(risk,shot(other[i],own[i]))}
+   total+=hit*4.8-risk*2.6-Math.abs(Math.atan2(t.x,t.z))*1.15-Math.max(0,t.dist-2.5)*.33-Math.abs(n.z-e.z)*.52;
+  }
+  return {k,v:total/predicted.length+(n.speed-.72)*.25-(k===prev? .6:0)+rng()*1.25};
+ }).sort((a,b)=>b.v-a.v)[0].k;
+}
 const $=id=>document.getElementById(id),show=(id,v)=>$(id).hidden=!v,status=t=>$('status').textContent=t;
-let peer=null,conn=null,mode='',room='',slot=0,state=initial(),names=['',''],choices=[null,null],selected=null,locked=false,look=0,replayBefore=false,generation=0,timer=null,rematch=[false,false];
+let peer=null,conn=null,mode='',room='',slot=0,state=initial(),names=['',''],choices=[null,null],selected=null,locked=false,look=0,lookPitch=0,replayFrame='after',generation=0,timer=null,rematch=[false,false];
 const code=v=>String(v).toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
 const name=()=> $('name').value.trim().slice(0,24);
 function validName(){if(name()){$('name').removeAttribute('aria-invalid');return true}$('name').setAttribute('aria-invalid','true');$('name').focus();status('Informe seu nome.');return false}
 function token(){return Array.from(crypto.getRandomValues(new Uint8Array(4)),n=>n.toString(16).padStart(2,'0')).join('').toUpperCase()}
 function send(msg){if(conn?.open)conn.send(msg)}
-function resetChoice(){choices=[null,null];selected=null;locked=false;look=0;replayBefore=false}
+function resetChoice(){choices=[null,null];selected=null;locked=false;look=0;lookPitch=0;replayFrame='after'}
 function start(){state=initial();resetChoice();rematch=[false,false];show('lobby',false);show('waiting',false);show('game',true);show('report',true);document.body.classList.add('playing');status('Escolha sua manobra.');render()}
 function finish(actions){state=resolve(state,actions);resetChoice();status(state.winner===null?'Rodada resolvida. Escolha a próxima manobra.':'Duelo encerrado.');render()}
 function hostResolve(){if(choices.every(a=>Object.hasOwn(MAN,a))){const a=choices.slice();if(mode==='host')send({type:'round',round:state.round,actions:a});finish(a)}}
 function text(el,tag,value,cls){const e=document.createElement(tag);e.textContent=value;if(cls)e.className=cls;el.append(e);return e}
 function render(){const other=1-slot,me=state.p[slot],foe=state.p[other],done=state.winner!==null;show('controls',!done);show('end',done);show('again',done);$('again').disabled=rematch[slot];$('mode').textContent=mode==='solo'?'TREINAMENTO':'SALA '+room;$('round').textContent='Rodada '+Math.min(40,state.round);$('pilots').replaceChildren();
- for(const i of [slot,other]){const p=state.p[i],d=document.createElement('div');d.className='pilot';text(d,'b',names[i]+(i===slot?' (você)':''));const bar=document.createElement('div');bar.className='hp';for(let k=0;k<7;k++){const e=document.createElement('i');if(k<p.hp)e.className='live';bar.append(e)}d.append(bar);text(d,'div',p.hp+'/7 integridade'+(i===slot?' · Alt '+p.z+' · Vel '+p.speed:''),'info');$('pilots').append(d)}
- $('moves').replaceChildren();for(const [id,m] of Object.entries(MAN)){const b=document.createElement('button');b.disabled=locked||done;b.title=m.desc;b.classList.toggle('active',selected===id);text(b,'b',m.icon);text(b,'span',m.name);b.onclick=()=>{selected=id;replayBefore=false;render()};$('moves').append(b)}
+ for(const i of [slot,other]){const p=state.p[i],d=document.createElement('div');d.className='pilot';text(d,'b',names[i]+(i===slot?' (você)':''));const bar=document.createElement('div');bar.className='hp';for(let k=0;k<7;k++){const e=document.createElement('i');if(k<p.hp)e.className='live';bar.append(e)}d.append(bar);text(d,'div',p.hp+'/7 integridade'+(i===slot?' · Alt '+p.z.toFixed(1)+' · Vel '+p.speed.toFixed(2):''),'info');$('pilots').append(d)}
+ $('moves').replaceChildren();for(const [id,m] of Object.entries(MAN)){const b=document.createElement('button');b.disabled=locked||done;b.title=m.desc;b.classList.toggle('active',selected===id);text(b,'b',m.icon);text(b,'span',m.name);b.onclick=()=>{selected=id;replayFrame='after';render()};$('moves').append(b)}
  $('choice').textContent=selected?MAN[selected].desc:'Escolha uma manobra';$('confirm').disabled=locked||!selected||done;$('confirm').textContent=locked?'Confirmado · aguardando':'Confirmar manobra';
- const h=state.history[0];show('last',!!h);if(h){$('lastTitle').textContent='Rodada '+h.round+' · resultado';$('replay').textContent=replayBefore?'Ver depois':'Rever antes';$('result').replaceChildren();for(const i of [slot,other]){const d=document.createElement('div');text(d,'b',(i===slot?'Você: ':'Rival: ')+MAN[h.actions[i]].name);text(d,'small','Causou '+h.damage[1-i]+' · Recebeu '+h.damage[i]);$('result').append(d)}}
+ const h=state.history[0];show('last',!!h);if(h){$('lastTitle').textContent='Rodada '+h.round+' · resultado';$('replay').textContent=replayFrame==='after'?'Ver antes':replayFrame==='before'&&(h.impacts[slot]||h.impacts[other])?'Ver disparo':replayFrame==='shot'&&h.impacts[slot]&&h.impacts[other]&&h.impacts[slot].step!==h.impacts[other].step?'Outro disparo':'Ver depois';$('result').replaceChildren();for(const i of [slot,other]){const d=document.createElement('div');text(d,'b',(i===slot?'Você: ':'Rival: ')+MAN[h.actions[i]].name);text(d,'small','Causou '+h.damage[1-i]+' · Recebeu '+h.damage[i]);$('result').append(d)}}
  $('history').replaceChildren();for(const h of state.history){const d=document.createElement('div');d.className='log';text(d,'b','Rodada '+h.round);text(d,'div',MAN[h.actions[slot]].name+' × '+MAN[h.actions[other]].name);text(d,'small','Dano causado: '+h.damage[other]+' · recebido: '+h.damage[slot]);$('history').append(d)}
  if(done)$('end').textContent=state.winner==='draw'?'Empate!':state.winner===slot?'Vitória nos céus!':'Seu biplano foi derrotado.';
- for(const b of $('look').querySelectorAll('button'))b.classList.toggle('active',Number(b.dataset.look)===look);drawScene();
+ for(const b of $('look').querySelectorAll('button'))b.classList.toggle('active',Number(b.dataset.look)===look);for(const b of $('elevation').querySelectorAll('button'))b.classList.toggle('active',Math.abs(Number(b.dataset.pitch)*PI/4-lookPitch)<.01);drawScene();
 }
 $('confirm').onclick=()=>{if(!selected||locked||state.winner!==null)return;locked=true;choices[slot]=selected;render();if(mode==='solo'){choices[1]=bot(state);const g=generation,r=state.round;status('O rival está manobrando...');setTimeout(()=>{if(g===generation&&state.round===r)hostResolve()},350)}else if(mode==='host'){status('Aguardando confirmação do rival.');hostResolve()}else{send({type:'choice',round:state.round,action:selected});status('Aguardando confirmação do rival.')}};
 function cleanup(){generation++;clearTimeout(timer);const p=peer,c=conn;peer=null;conn=null;if(c)try{c.close()}catch{}if(p)try{p.destroy()}catch{}}
@@ -72,16 +118,16 @@ function receive(m){if(!m||typeof m!=='object')return;
  if(mode==='guest'&&m.type==='round'&&locked&&Array.isArray(m.actions)&&m.actions.length===2&&m.actions.every(a=>Object.hasOwn(MAN,a))&&m.actions[1]===selected)finish(m.actions)
 }
 function wire(c,g){conn=c;c.on('open',()=>{if(g!==generation)return;clearTimeout(timer);status('Conectado.');if(mode==='guest')send({type:'hello',name:name()})});c.on('data',m=>{if(g===generation)receive(m)});c.on('close',()=>{if(g!==generation)return;conn=null;if(mode==='host'&&$('game').hidden){status('Aguardando piloto.');return}back('O adversário saiu ou perdeu a conexão.')});c.on('error',()=>{if(g===generation)status('Conexão instável. Verifique sua internet.')})}
-function connect(host,restore=null){if(!validName())return;if(typeof Peer==='undefined'){status('Serviço online indisponível. Use treinamento.');return}const r=host?(restore||token()):code($('code').value);if(r.length!==8){status('Informe o código de 8 caracteres.');return}cleanup();mode=host?'host':'guest';slot=host?0:1;room=r;names=host?[name(),'']:['',name()];show('lobby',false);show('waiting',true);show('share',host);show('copy',host);$('room').textContent=room;$('waitText').textContent=host?'Criando sala...':'Procurando anfitrião...';status('Conectando...');if(host)remember();const g=generation;peer=host?new Peer('as-dos-ceus-v1-'+room):new Peer();
+function connect(host,restore=null){if(!validName())return;if(typeof Peer==='undefined'){status('Serviço online indisponível. Use treinamento.');return}const r=host?(restore||token()):code($('code').value);if(r.length!==8){status('Informe o código de 8 caracteres.');return}cleanup();mode=host?'host':'guest';slot=host?0:1;room=r;names=host?[name(),'']:['',name()];show('lobby',false);show('waiting',true);show('share',host);show('copy',host);$('room').textContent=room;$('waitText').textContent=host?'Criando sala...':'Procurando anfitrião...';status('Conectando...');if(host)remember();const g=generation;peer=host?new Peer('as-dos-ceus-v2-'+room):new Peer();
  timer=setTimeout(()=>{if(g===generation&&!peer?.open){if(host)connect(true,room);else back('Não foi possível conectar.')}} ,20000);
- peer.on('open',()=>{if(g!==generation)return;clearTimeout(timer);if(host){$('waitText').textContent='Sala aberta. Envie o convite.';status('Aguardando piloto.')}else{wire(peer.connect('as-dos-ceus-v1-'+room,{reliable:true,serialization:'json'}),g);timer=setTimeout(()=>{if(g===generation&&!conn?.open)back('Sala indisponível. Peça ao anfitrião para voltar ao jogo.')},30000)}});
+ peer.on('open',()=>{if(g!==generation)return;clearTimeout(timer);if(host){$('waitText').textContent='Sala aberta. Envie o convite.';status('Aguardando piloto.')}else{wire(peer.connect('as-dos-ceus-v2-'+room,{reliable:true,serialization:'json'}),g);timer=setTimeout(()=>{if(g===generation&&!conn?.open)back('Sala indisponível. Peça ao anfitrião para voltar ao jogo.')},30000)}});
  peer.on('connection',c=>{if(g===generation&&host&&!conn&&$('game').hidden)wire(c,g);else c.close()});
  peer.on('disconnected',()=>{if(g!==generation)return;try{peer.reconnect()}catch{if(host&&$('game').hidden)connect(true,room)}});
  peer.on('error',e=>{if(g!==generation)return;if(host&&$('game').hidden&&!['browser-incompatible','invalid-key','ssl-unavailable'].includes(e.type)){status('Reconectando sala '+room);clearTimeout(timer);timer=setTimeout(()=>{if(g===generation&&$('game').hidden)connect(true,room)},2500)}else back(e.type==='peer-unavailable'?'Sala não encontrada. Peça ao anfitrião para voltar à aba.':'Falha na conexão.')});
 }
 $('create').onclick=()=>connect(true);$('join').onclick=()=>connect(false);$('solo').onclick=()=>{if(!validName())return;forget();cleanup();mode='solo';slot=0;names=[name(),'Ás de Ferro'];start()};$('cancel').onclick=()=>back();$('exit').onclick=()=>{if(confirm('Sair do duelo?'))back()};$('again').onclick=()=>{if(mode==='solo'){start();return}rematch[slot]=true;send({type:'rematch'});if(rematch[1-slot])start();else{status('Aguardando revanche.');render()}};
 $('share').onclick=()=>{remember();window.open('https://wa.me/?text='+encodeURIComponent('Duelo Ás dos Céus · sala '+room+' '+location.origin+location.pathname+'?sala='+room),'_blank','noopener,noreferrer');status('Volte à mesma aba após enviar.')};$('copy').onclick=async()=>{remember();const url=location.origin+location.pathname+'?sala='+room;try{await navigator.clipboard.writeText(url);status('Convite copiado.')}catch{window.prompt('Copie o link:',url)}};
-$('look').onclick=e=>{const b=e.target.closest('button[data-look]');if(b){look=Number(b.dataset.look);render()}};$('replay').onclick=()=>{replayBefore=!replayBefore;render()};
+$('look').onclick=e=>{const b=e.target.closest('button[data-look]');if(b){look=Number(b.dataset.look);render()}};$('replay').onclick=()=>{const h=state.history[0];if(!h)return;if(replayFrame==='after')replayFrame='before';else if(replayFrame==='before'&&(h.impacts[slot]||h.impacts[1-slot]))replayFrame='shot';else if(replayFrame==='shot'&&h.impacts[slot]&&h.impacts[1-slot]&&h.impacts[slot].step!==h.impacts[1-slot].step)replayFrame='shot2';else replayFrame='after';render()};$('elevation').onclick=e=>{const b=e.target.closest('button[data-pitch]');if(b){lookPitch=Number(b.dataset.pitch)*PI/4;render()}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mode==='host'&&$('game').hidden&&!peer?.open)connect(true,room)});
 /* Procedural aviation illustration. All geometry is original; no external image assets. */
 const canvas=$('sky'),ctx=canvas.getContext('2d');
@@ -91,8 +137,8 @@ function line(pts,color,w=1){ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo
 function ellipse(x,y,rx,ry,fill,stroke){ctx.beginPath();ctx.ellipse(x,y,Math.max(.01,rx),Math.max(.01,ry),0,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}}
 function noise(n){const a=Math.sin(n*127.1+311.7)*43758.5453123;return a-Math.floor(a)}
 function cloud(x,y,w,h,seed){ctx.save();for(let k=0;k<14;k++){const cx=x+(noise(seed+k*3)-.5)*w,cy=y+(noise(seed+k*3+1)-.5)*h*.35,rx=w*(.10+noise(seed+k*3+2)*.17),ry=h*(.32+noise(seed+k*7)*.25);const g=ctx.createRadialGradient(cx,cy-ry*.25,0,cx,cy,rx);g.addColorStop(0,'rgba(255,250,233,.79)');g.addColorStop(.52,'rgba(242,243,226,.55)');g.addColorStop(1,'rgba(236,243,231,0)');ellipse(cx,cy,rx,ry,g)}ctx.restore()}
-function terrain(W,H,me,heading){
- const horizon=H*.56+(me.z-3)*H*.028;ctx.fillStyle=grad(0,0,0,horizon,[[0,'#315e80'],[.55,'#7fa8bc'],[1,'#d9d5b7']]);ctx.fillRect(0,0,W,H);
+function terrain(W,H,me,heading,pitch=0){
+ const horizon=H*(.53+(me.z-3)*.018+Math.sin(pitch)*.55);ctx.fillStyle=grad(0,0,0,horizon,[[0,'#315e80'],[.55,'#7fa8bc'],[1,'#d9d5b7']]);ctx.fillRect(0,0,W,H);
  const sun=ctx.createRadialGradient(W*.79,H*.14,1,W*.79,H*.14,W*.38);sun.addColorStop(0,'rgba(255,244,195,.83)');sun.addColorStop(.15,'rgba(255,239,194,.27)');sun.addColorStop(1,'rgba(255,236,181,0)');ctx.fillStyle=sun;ctx.fillRect(0,0,W,horizon);
  for(let i=0;i<12;i++){const x=((noise(i+11)*W*1.6-heading*W*.12)%(W*1.4)+W*1.4)%(W*1.4)-W*.2;cloud(x,H*(.09+noise(i+44)*.33),W*(.12+noise(i+85)*.28),H*(.035+noise(i+12)*.075),i*11)}
  const ridge=[[0,horizon]];for(let i=0;i<=48;i++)ridge.push([i*W/48,horizon-H*(.012+noise(i+heading*5)*.025)]);ridge.push([W,horizon+H*.04],[0,horizon+H*.04]);path(ridge,'#818e79');
@@ -116,7 +162,7 @@ face([[0,.02,-1.08],[0,.70,-1.57],[0,.56,-1.82],[0,.02,-1.85]],'body');face([[0,
 box(0,.27,.12,.35,.045,.39,'#303a36');box(0,.37,.04,.16,.17,.17,'#5b4936');box(0,.44,.04,.13,.09,.13,'#c2a78a');for(const x of [-.13,.13])box(x,.29,.70,.085,.07,.48,'#3f4540');
 rod([0,-.48,1.27],[0,.48,1.27],.055,'#886646');rod([-.48,0,1.28],[.48,0,1.28],.045,'#896a48');
 function aircraft(t,W,H,enemySlot){
- const f=W*.80,depth=t.z,scale=f*.28/Math.max(.9,depth),cx=W*.5+f*t.x/depth,cy=H*.47-f*t.y/depth;
+ const f=W*.78,depth=t.z,scale=Math.min(W*.19,f*.25/Math.max(.9,depth)),cx=W*.5+f*t.x/depth,cy=H*.47-f*t.y/depth;
  const colors=enemySlot===0?{body:'#54684a',bodyDark:'#354b37',wing:'#b2ab7a',wingDark:'#847e55',rib:'#8d885e',markOuter:'#ede2bf',markInner:'#37647c'}:{body:'#a34637',bodyDark:'#6b2d29',wing:'#bb7858',wingDark:'#93533e',rib:'#b27760',markOuter:'#ead8a7',markInner:'#7c2c24'};
  const ang=t.dh,si=Math.sin(ang),co=Math.cos(ang);
  const trans=([x,y,z])=>{const X=x*co+z*si,Y=y,Z=z*co-x*si;const k=1/(1+Z*.07);return {p:[cx+X*scale*k,cy-Y*scale*k],z:Z}};
@@ -137,14 +183,14 @@ function cockpit(W,H,me,look,damage){
 function drawScene(){
  if($('game').hidden)return;
  const rect=canvas.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1),W=Math.max(280,rect.width),H=Math.max(170,rect.height);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
- const h=state.history[0],p=replayBefore&&h?h.before:state.p,me=p[slot],foe=p[1-slot],t=relative(me,foe,look),heading=MOD(me.h+look);
- terrain(W,H,me,heading);
- const visible=t.z>.45&&Math.abs(t.x/t.z)<.69&&Math.abs(t.y/t.z)<.48;
- if(visible){aircraft(t,W,H,1-slot);if(!replayBefore&&h&&h.damage[1-slot]>0&&look===0){const x=W*.5+W*.8*t.x/t.z,y=H*.47-W*.8*t.y/t.z;for(let i=0;i<9;i++){const a=i*Math.PI*2/9;line([[x+Math.cos(a)*7,y+Math.sin(a)*7],[x+Math.cos(a)*15,y+Math.sin(a)*15]],'#ffe4a1',1.8)}}}
- cockpit(W,H,me,look,!replayBefore&&h?.damage[slot]>0);
+ const h=state.history[0],impact=replayFrame==='shot'?(h?.impacts[1-slot]||h?.impacts[slot]):replayFrame==='shot2'?h?.impacts[slot]:null,p=replayFrame==='before'&&h?h.before:impact?.p||state.p,me=p[slot],foe=p[1-slot],t=relative(me,foe,look,lookPitch),heading=(me.h+look*SECTOR)/SECTOR;
+ terrain(W,H,me,heading,lookPitch);
+ const visible=visibleContact(t)&&Math.abs(t.y/t.z)<H/(W*1.65);
+ if(visible){aircraft(t,W,H,1-slot);if(impact&&h.impacts[1-slot]?.step===impact.step&&look===0&&lookPitch===0){const x=W*.5+W*.8*t.x/t.z,y=H*.47-W*.8*t.y/t.z;for(let i=0;i<9;i++){const a=i*Math.PI*2/9;line([[x+Math.cos(a)*7,y+Math.sin(a)*7],[x+Math.cos(a)*15,y+Math.sin(a)*15]],'#ffe4a1',1.8)}}}
+ cockpit(W,H,me,look,!!(impact&&h.impacts[slot]?.step===impact.step),lookPitch);
  const vignette=ctx.createRadialGradient(W*.5,H*.44,H*.18,W*.5,H*.44,W*.66);vignette.addColorStop(0,'rgba(8,17,16,0)');vignette.addColorStop(1,'rgba(8,17,16,.40)');ctx.fillStyle=vignette;ctx.fillRect(0,0,W,H);
- $('viewLabel').textContent=(replayBefore?'ANTES · ':'')+({0:'FRENTE','-1':'ESQUERDA','-2':'TRASEIRA ESQUERDA',1:'DIREITA',2:'TRASEIRA DIREITA',3:'TRASEIRA'}[look]);
- $('contact').textContent=visible?(look===0&&shot(me,foe)>0?'NA MIRA':t.dist<=2.05?'CONTATO PRÓXIMO':'CONTATO VISUAL'):'SEM CONTATO VISUAL';
+ $('viewLabel').textContent=(replayFrame==='before'?'ANTES · ':impact?'DISPARO · ':'')+(lookPitch>0?'ACIMA · ':lookPitch<0?'ABAIXO · ':'')+({0:'FRENTE','-1':'ESQUERDA','-2':'TRASEIRA ESQUERDA',1:'DIREITA',2:'TRASEIRA DIREITA',3:'TRASEIRA'}[look]);
+ $('contact').textContent=visible?(look===0&&lookPitch===0&&shot(me,foe)>0?'NA MIRA':t.dist<=2.05?'CONTATO PRÓXIMO':'CONTATO VISUAL'):'SEM CONTATO VISUAL';
 }
 window.addEventListener('resize',drawScene);
 const incoming=code(new URLSearchParams(location.search).get('sala')||'');if(incoming.length===8){$('code').value=incoming;status('Convite recebido. Informe seu nome e entre.')}else try{const s=JSON.parse(sessionStorage.getItem('aereo-host')||'null');if(s&&Date.now()-s.at<3600000&&code(s.room).length===8&&s.name){$('name').value=s.name;connect(true,s.room)}}catch{}
