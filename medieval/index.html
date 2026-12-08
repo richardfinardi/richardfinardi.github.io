@@ -3,12 +3,14 @@
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#121411;color:#f3e8cf;font:15px system-ui,sans-serif;min-height:100dvh}main{max-width:680px;margin:auto;padding:18px 14px 32px}h1,h2{font-family:Georgia,serif;margin:0;color:#e4c28a}h1{font-size:32px;letter-spacing:2px;text-transform:uppercase}h2{font-size:22px}p{line-height:1.5;color:#c5c4b8}small{color:#b8b5a4}header{text-align:center;margin:9px 0 24px}header small{letter-spacing:3px;font-size:10px;text-transform:uppercase}section{background:#1b1d18;border:1px solid #3e4035;border-radius:14px;padding:16px;margin-bottom:12px}button,input{font:inherit;border-radius:9px;min-height:46px}button{cursor:pointer;border:1px solid #75613e;background:#29281f;color:#f3e8cf;padding:10px;touch-action:manipulation}button.primary{background:#d8b477;color:#201a10;font-weight:800;border-color:#d8b477}button:disabled{opacity:.4;cursor:default}button.selected{border:2px solid #edc980;background:#4b3d27}input{width:100%;background:#11130f;color:#f3e8cf;border:1px solid #555348;padding:12px;margin:8px 0;text-transform:none}#code{text-transform:uppercase;letter-spacing:3px} .wide{width:100%;margin-top:8px} .row{display:flex;gap:8px;align-items:center;justify-content:space-between}.stats{display:grid;grid-template-columns:1fr 1fr;gap:15px}.stat{min-width:0}.stat b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.meter{height:9px;background:#35372c;border-radius:7px;overflow:hidden;margin:5px 0}.meter i{display:block;height:100%;background:#659c65;transition:width .25s}.meter.gold i{background:#d0aa55}.tiny{font-size:12px;color:#c1beac}.arena{border-radius:10px;overflow:hidden;background:#3d4036;margin:12px 0;position:relative}.arena svg{display:block;width:100%;height:auto}.arena .distance{position:absolute;bottom:9px;left:50%;transform:translateX(-50%);background:#10130fe6;padding:6px 13px;border-radius:20px;white-space:nowrap;font-size:12px}.actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.actions button{min-height:80px;font-size:13px;padding:7px;text-align:left}.actions small{display:block;font-size:10px;line-height:1.3;margin-top:4px}.actions em{font-style:normal;color:#e0bd7c;font-size:10px}#status{padding:10px;color:#f0cf91;text-align:center;min-height:38px;font-size:13px}.history{padding:10px 0;border-bottom:1px solid #393a30;font-size:13px;line-height:1.55}.history:last-child{border:0} .roomcode{font-size:32px;font-family:monospace;letter-spacing:6px;text-align:center;color:#ebcc94;padding:12px}.hidden,[hidden]{display:none!important}.muted{background:transparent;border-color:#49493f}.tag{font-size:11px;border:1px solid #5d604e;padding:4px 8px;border-radius:20px;color:#c9cbb8}details{font-size:13px;line-height:1.6}summary{cursor:pointer}#outcome{font: bold 30px Georgia;text-align:center;color:#e9c58c;padding:18px 0}
-</style></head><body><main><header><small>Arena medieval · v1.0</small><h1>Duelo de Aço</h1><small>Estratégia acima da força</small></header>
+
+.replayLabel{position:absolute;top:8px;left:50%;transform:translateX(-50%);border:1px solid #d4b67b;background:#181b16e8;color:#f6d9a0;padding:5px 10px;border-radius:20px;font-size:11px;font-weight:700;white-space:nowrap}.replayCards{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:-4px 0 6px}.replayCards>div{border:1px solid #516c56;background:#202a20;padding:8px;border-radius:8px;min-width:0}.replayCards>div+div{border-color:#8e6054;background:#30231e}.replayCards small{display:block;font-size:10px;letter-spacing:1px;color:#9dd6ac}.replayCards>div+div small{color:#ffb29b}.replayCards b{display:block;font-size:14px;margin:2px 0}.replayCards span{display:block;font-size:11px;color:#ddd0b8}.replayCards span.hit{color:#ffb49d;font-weight:bold}#replayTools{margin-bottom:10px}#replayTools button{min-height:30px;padding:4px 8px;font-size:11px}#replayTools small{font-size:10px}
+</style></head><body><main><header><small>Arena medieval · v1.1</small><h1>Duelo de Aço</h1><small>Estratégia acima da força</small></header>
 <section id="lobby"><h2>Entre na arena</h2><p>Dois cavaleiros. Uma decisão secreta por rodada. O aço só fala quando ambos escolhem.</p><label for="name">Seu nome</label><input id="name" maxlength="24" placeholder="Nome do cavaleiro" autocomplete="nickname"><button class="primary wide" id="create">Criar sala online</button><label for="code" style="display:block;margin-top:18px">Código da sala</label><input id="code" maxlength="8" placeholder="EX.: K7PQ8Z3M" autocomplete="off"><button id="join" class="wide">Entrar na sala</button><button id="solo" class="wide muted">Treinar contra o computador</button><p class="tiny">Online: mantenha a página aberta nos dois celulares. Sem cadastro.</p></section>
 <section id="waiting" hidden><h2>Sala de duelo</h2><div class="roomcode" id="room"></div><p id="waittext">Aguardando adversário...</p><button id="share" class="wide">Compartilhar convite</button><button class="wide muted" id="cancel">Cancelar</button></section>
 <div id="status" role="status" aria-live="polite"></div>
 <section id="game" hidden><div class="row"><span class="tag" id="mode"></span><b id="round"></b><button id="exit" class="muted" style="min-height:32px;padding:5px 10px">Sair</button></div><div class="stats" style="margin-top:14px"><div class="stat"><b id="me"></b><div class="meter"><i id="hp0"></i></div><span class="tiny" id="hptext0"></span><div class="meter gold"><i id="en0"></i></div><span class="tiny" id="entext0"></span></div><div class="stat"><b id="enemy"></b><div class="meter"><i id="hp1"></i></div><span class="tiny" id="hptext1"></span><div class="meter gold"><i id="en1"></i></div><span class="tiny" id="entext1"></span></div></div>
-<div class="arena"><svg viewBox="0 0 420 245" role="img" aria-label="Arena de castelo em primeira pessoa, com adversário de armadura, espada e escudo"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#85969a"/><stop offset="1" stop-color="#d1ba92"/></linearGradient><linearGradient id="steel" x2="1" y2=".3"><stop stop-color="#333d40"/><stop offset=".5" stop-color="#a7b1b1"/><stop offset="1" stop-color="#454e50"/></linearGradient><pattern id="brick" width="44" height="22" patternUnits="userSpaceOnUse"><rect width="44" height="22" fill="#77766a"/><path d="M0 0H44M0 11H44M22 0V11M0 11V22" stroke="#4e5049" stroke-width="1.5"/></pattern></defs><rect width="420" height="245" fill="url(#sky)"/><path d="M0 42H30V25H50V42H73V25H95V42H118V25H140V42H158V148H0ZM262 42H280V25H300V42H323V25H345V42H368V25H390V42H420V148H262Z" fill="url(#brick)" stroke="#4b4e46" stroke-width="2"/><path d="M156 72H264V153H156Z" fill="url(#brick)"/><path d="M180 150V110A30 30 0 0 1 240 110V150" fill="#333831" stroke="#4d4e47" stroke-width="7"/><path d="M0 148H420V245H0Z" fill="#817765"/><g stroke="#a49a82" opacity=".6"><path d="M210 148L0 245M210 148L105 245M210 148L315 245M210 148L420 245M0 170H420M0 195H420M0 224H420"/></g><g id="foe" transform="translate(210 145) scale(.8)"><ellipse cx="0" cy="53" rx="36" ry="8" fill="#32352f" opacity=".6"/><path d="M-16 10L-23 48L-8 49L0 22L8 49L23 48L16 10" fill="url(#steel)" stroke="#272e2d" stroke-width="2"/><path d="M-27 -34L-18 19L18 19L27 -34L12 -42H-12Z" fill="url(#steel)" stroke="#272e2d" stroke-width="2"/><path d="M-13 -57Q0 -72 13 -57L15 -34H-15Z" fill="url(#steel)" stroke="#272e2d" stroke-width="2"/><path d="M-12 -49H12L10 -45H-10Z" fill="#171c1b"/><path d="M-25 -29L-40 -3L-31 3L-13 -16M25 -29L41 -4L32 3L13 -16" stroke="#313a3b" stroke-width="13" fill="none"/><path d="M-40 1L-66 -53L-63 -66L-52 -55L-32 -3Z" fill="url(#steel)" stroke="#202626" stroke-width="2"/><path d="M-46 2L-26 -8" stroke="#b99a56" stroke-width="5"/><path d="M16 -24L48 -22L52 6Q48 25 32 31Q15 25 12 6Z" fill="#793b35" stroke="#b9a37b" stroke-width="3"/><path d="M32 -17V21M18 0H47" stroke="#bfa774" stroke-width="5"/></g><g><path d="M0 177Q38 161 88 184L105 245H0Z" fill="#58392c" stroke="#c3aa76" stroke-width="5"/><path d="M14 190L61 179L81 245" stroke="#b79a68" stroke-width="4" fill="none"/><path d="M361 245L333 200L287 95L288 76L303 88L355 189L389 245Z" fill="url(#steel)" stroke="#303938" stroke-width="3"/><path d="M317 213L372 184" stroke="#d0af6a" stroke-width="10" stroke-linecap="round"/></g></svg><div class="distance" id="dist"></div></div>
+<div class="arena"><svg viewBox="0 0 420 245" role="img" aria-label="Arena de castelo em primeira pessoa, com adversário de armadura, espada e escudo"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#85969a"/><stop offset="1" stop-color="#d1ba92"/></linearGradient><linearGradient id="steel" x2="1" y2=".3"><stop stop-color="#333d40"/><stop offset=".5" stop-color="#a7b1b1"/><stop offset="1" stop-color="#454e50"/></linearGradient><pattern id="brick" width="44" height="22" patternUnits="userSpaceOnUse"><rect width="44" height="22" fill="#77766a"/><path d="M0 0H44M0 11H44M22 0V11M0 11V22" stroke="#4e5049" stroke-width="1.5"/></pattern></defs><rect width="420" height="245" fill="url(#sky)"/><path d="M0 42H30V25H50V42H73V25H95V42H118V25H140V42H158V148H0ZM262 42H280V25H300V42H323V25H345V42H368V25H390V42H420V148H262Z" fill="url(#brick)" stroke="#4b4e46" stroke-width="2"/><path d="M156 72H264V153H156Z" fill="url(#brick)"/><path d="M180 150V110A30 30 0 0 1 240 110V150" fill="#333831" stroke="#4d4e47" stroke-width="7"/><path d="M0 148H420V245H0Z" fill="#817765"/><g stroke="#a49a82" opacity=".6"><path d="M210 148L0 245M210 148L105 245M210 148L315 245M210 148L420 245M0 170H420M0 195H420M0 224H420"/></g><g id="foe" transform="translate(210 145) scale(.8)"><ellipse cx="0" cy="53" rx="36" ry="8" fill="#32352f" opacity=".6"/><path d="M-16 10L-23 48L-8 49L0 22L8 49L23 48L16 10" fill="url(#steel)" stroke="#272e2d" stroke-width="2"/><path d="M-27 -34L-18 19L18 19L27 -34L12 -42H-12Z" fill="url(#steel)" stroke="#272e2d" stroke-width="2"/><path d="M-13 -57Q0 -72 13 -57L15 -34H-15Z" fill="url(#steel)" stroke="#272e2d" stroke-width="2"/><path d="M-12 -49H12L10 -45H-10Z" fill="#171c1b"/><path d="M-25 -29L-40 -3L-31 3L-13 -16M25 -29L41 -4L32 3L13 -16" stroke="#313a3b" stroke-width="13" fill="none"/><g id="foeSword"><path d="M-40 1L-66 -53L-63 -66L-52 -55L-32 -3Z" fill="url(#steel)" stroke="#202626" stroke-width="2"/><path d="M-46 2L-26 -8" stroke="#b99a56" stroke-width="5"/></g><g id="foeShield"><path d="M16 -24L48 -22L52 6Q48 25 32 31Q15 25 12 6Z" fill="#793b35" stroke="#b9a37b" stroke-width="3"/><path d="M32 -17V21M18 0H47" stroke="#bfa774" stroke-width="5"/></g></g><g id="myShield"><path d="M0 177Q38 161 88 184L105 245H0Z" fill="#58392c" stroke="#c3aa76" stroke-width="5"/><path d="M14 190L61 179L81 245" stroke="#b79a68" stroke-width="4" fill="none"/></g><g id="mySword"><path d="M361 245L333 200L287 95L288 76L303 88L355 189L389 245Z" fill="url(#steel)" stroke="#303938" stroke-width="3"/><path d="M317 213L372 184" stroke="#d0af6a" stroke-width="10" stroke-linecap="round"/></g><g id="replayEffects" pointer-events="none"></g></svg><div id="replayLabel" class="replayLabel" hidden></div><div class="distance" id="dist"></div></div><div id="replayCards" class="replayCards" hidden><div><small>VOCÊ</small><b id="myAction"></b><span id="myResult"></span></div><div><small>ADVERSÁRIO</small><b id="foeAction"></b><span id="foeResult"></span></div></div><div class="row" id="replayTools" hidden><small>Imagem da última ação resolvida</small><button id="toggleReplay" class="muted">Ver posição atual</button></div>
 <div id="outcome" hidden></div><div id="controls"><p class="tiny" style="margin:0 0 9px">Escolha uma ação. O adversário não verá até confirmar a dele.</p><div class="actions" id="actions"></div><button id="confirm" class="primary wide" disabled>Confirmar movimento</button></div><button id="again" class="wide primary" hidden>Nova partida</button></section>
 <section id="log" hidden><h2>Últimos movimentos</h2><div id="history"></div></section>
 <section><details><summary>Regras do combate</summary><p>100 de vida e vigor para cada cavaleiro. Distância de 1 a 4 passos; avançar e recuar são resolvidos antes dos golpes. Cortes alcançam 1 passo, estocada 2. Cada ação gasta vigor; ao fim do turno recupera 8 (ou 28 ao descansar). Guardas e contra-ataques funcionam conforme a descrição dos botões. Golpes simultâneos podem acertar os dois. Quem zerar a vida perde; após 30 rodadas, vence quem tiver mais vida. Vida igual resulta em empate.</p></details></section></main>
@@ -50,7 +52,7 @@ function resolve(s,choices){
 }
 
 const $=id=>document.getElementById(id);
-let peer=null,conn=null,mode='',slot=0,room='',names=['',''],state=initial(),selected=null,locked=false,commitments=[null,null],reveals=[null,null],sentReveal=false,localChoice=null,rematches=[false,false],generation=0,queue=Promise.resolve(),connectTimer=null;
+let peer=null,conn=null,mode='',slot=0,room='',names=['',''],state=initial(),selected=null,locked=false,commitments=[null,null],reveals=[null,null],sentReveal=false,localChoice=null,rematches=[false,false],generation=0,queue=Promise.resolve(),connectTimer=null,replayVisible=true;
 const status=x=>$('status').textContent=x;
 const show=(id,v)=>$(id).hidden=!v;
 const myName=()=>($('name').value.trim()||'Cavaleiro').slice(0,24);
@@ -60,7 +62,76 @@ function token(n=16){return Array.from(crypto.getRandomValues(new Uint8Array(n))
 async function digest(round,a,nonce){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(round+'|'+a+'|'+nonce));return Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('')}
 function send(o){if(!conn?.open)throw Error('Conexão encerrada');conn.send(o)}
 function resetRound(){selected=null;locked=false;commitments=[null,null];reveals=[null,null];sentReveal=false;localChoice=null}
-function start(){state=initial();resetRound();rematches=[false,false];show('waiting',false);show('lobby',false);show('game',true);show('log',true);status('Escolha seu movimento.');render()}
+function start(){replayVisible=true;state=initial();resetRound();rematches=[false,false];show('waiting',false);show('lobby',false);show('game',true);show('log',true);status('Escolha seu movimento.');render()}
+
+// Quadros estáticos do último turno, sempre derivados do resultado confirmado.
+// Não representam uma ação pendente e não alteram as regras do duelo.
+const pose={
+ vertical:{enemySword:'rotate(140 -36 0)',mySword:'rotate(-55 345 205) translate(-25 -18)',enemyShield:'translate(4 8)',myShield:'translate(-12 12)'},
+ lateral:{enemySword:'rotate(-58 -36 0)',mySword:'rotate(-65 345 205) translate(-56 -30)',enemyShield:'translate(6 4)',myShield:'translate(-8 6)'},
+ thrust:{enemySword:'rotate(-102 -36 0) translate(7 4)',mySword:'translate(-62 -24) rotate(16 345 205)',enemyShield:'translate(6 8)',myShield:'translate(-10 8)'},
+ high:{enemySword:'rotate(12 -36 0)',mySword:'rotate(15 345 205)',enemyShield:'translate(-24 -34)',myShield:'translate(70 -88)'},
+ side:{enemySword:'rotate(15 -36 0)',mySword:'rotate(18 345 205)',enemyShield:'translate(-30 -2)',myShield:'translate(87 -24)'},
+ dodge:{enemySword:'rotate(-12 -36 0)',mySword:'translate(25 15)',enemyShield:'translate(5 5)',myShield:'translate(-26 5)',lean:30,tilt:15},
+ advance:{enemySword:'rotate(16 -36 0)',mySword:'translate(-18 -15)',enemyShield:'translate(-6 -5)',myShield:'translate(12 -12)'},
+ retreat:{enemySword:'rotate(-14 -36 0)',mySword:'translate(18 13)',enemyShield:'translate(6 5)',myShield:'translate(-14 13)'},
+ feint:{enemySword:'rotate(75 -36 0)',mySword:'rotate(-38 345 205) translate(-12 -13)',enemyShield:'translate(8 0)',myShield:'translate(-12 5)'},
+ counter:{enemySword:'rotate(-68 -36 0)',mySword:'rotate(-30 345 205) translate(-35 -17)',enemyShield:'translate(-22 -13)',myShield:'translate(55 -25)'},
+ rest:{enemySword:'rotate(-135 -36 0)',mySword:'rotate(-70 345 205) translate(16 30)',enemyShield:'translate(8 12)',myShield:'translate(-10 22)'}
+};
+const defensive=['high','side','dodge'];
+function actionResult(h,i){
+ const a=h.choices[i],j=1-i,b=h.choices[j],m=moves[a],enemy=moves[b],damage=h.damage[j];
+ if(damage>0)return 'Causou '+damage+' de dano';
+ if(m.type==='hit')return h.dist>m.range?'Fora de alcance':'Golpe neutralizado';
+ if(a==='counter')return 'Sem abertura para contra-atacar';
+ if(defensive.includes(a)){
+  const blocked=enemy.type==='hit'&&h.dist<=enemy.range&&h.damage[i]===0;
+  return blocked?(a==='dodge'?'Golpe evitado':'Golpe bloqueado'):(h.damage[i]>0?'Defesa não evitou o dano':a==='dodge'?'Esquiva realizada':'Guarda mantida');
+ }
+ if(a==='advance')return 'Tentou aproximar';
+ if(a==='retreat')return 'Tentou afastar';
+ return 'Recuperou vigor';
+}
+function effect(tag,attrs,parent=$('replayEffects')){const el=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [key,val] of Object.entries(attrs))el.setAttribute(key,val);parent.append(el);return el}
+function motionArrow(path,color){
+ effect('path',{d:path,fill:'none',stroke:'#181d18','stroke-width':7,'stroke-linecap':'round','stroke-linejoin':'round',opacity:.78});
+ effect('path',{d:path,fill:'none',stroke:color,'stroke-width':3.5,'stroke-linecap':'round','stroke-linejoin':'round'});
+}
+function burst(x,y,color){effect('path',{d:'M'+x+' '+(y-16)+'v9 m0 14v9 M'+(x-17)+' '+y+'h9 m16 0h9 M'+(x-12)+' '+(y-12)+'l6 6 m12 12l6 6 M'+(x+12)+' '+(y-12)+'l-6 6 m-12 12l-6 6',stroke:color,'stroke-width':3,fill:'none','stroke-linecap':'round'});effect('circle',{cx:x,cy:y,r:7,fill:'none',stroke:color,'stroke-width':2})}
+function drawAction(a,isMe,h,i){
+ const c=isMe?'#9aefb9':'#ffc09d',j=1-i,hit=h.damage[j]>0,baseX=isMe?304:110;
+ const curves={
+ vertical:'M'+baseX+' 63 Q'+(baseX+15)+' 96 '+baseX+' 132 m-7 -10 l7 10 8 -10',
+ lateral:isMe?'M345 125 Q310 107 258 128 m11 -12 l-11 12 14 2':'M72 104 Q109 85 160 107 m-13 -1 l13 1 -7 -11',
+ thrust:isMe?'M338 173 L256 120 m14 2 l-14 -2 6 12':'M83 89 L149 143 m-13 -3 l13 3 -5 -13',
+ feint:isMe?'M347 106 Q278 101 302 149 L275 132 m13 1 l-13 -1 5 12':'M77 70 Q141 65 118 111 L145 94 m-13 1 l13 -1 -5 12',
+ counter:isMe?'M338 155 Q273 180 255 114 m-3 14 l3 -14 12 9':'M85 128 Q146 143 164 91 m-12 9 l12 -9 3 14',
+ advance:isMe?'M351 208 L351 172 m-8 9 l8 -9 8 9':'M68 151 L68 185 m-8 -9 l8 9 8 -9',
+ retreat:isMe?'M351 172 L351 208 m-8 -9 l8 9 8 -9':'M68 185 L68 151 m-8 9 l8 -9 8 9',
+ dodge:isMe?'M301 189 Q330 164 371 177 m-11 -9 l11 9 -13 3':'M137 129 Q107 106 69 117 m11 -9 l-11 9 13 3'
+ };
+ if(curves[a])motionArrow(curves[a],c);
+ if(a==='high'||a==='side'){const x=isMe?87:210,y=isMe?(a==='high'?120:167):(a==='high'?75:128);effect('path',{d:'M'+(x-12)+' '+(y-8)+' L'+x+' '+(y-14)+' L'+(x+12)+' '+(y-8)+' V'+(y+4)+' Q'+(x+12)+' '+(y+15)+' '+x+' '+(y+20)+' Q'+(x-12)+' '+(y+15)+' '+(x-12)+' '+(y+4)+'Z',stroke:c,'stroke-width':2.5,fill:'#1e3028',opacity:.95})}
+ if(a==='rest'){const x=isMe?350:70;effect('path',{d:'M'+(x-10)+' 167h20 m-10 -10v20',stroke:c,'stroke-width':5,'stroke-linecap':'round'})}
+ if(hit)burst(isMe?210:215,isMe?120:204,'#ffdf84');
+}
+function renderReplay(){
+ const h=state.history[0],showing=!!h&&replayVisible,other=1-slot;
+ const scale=[0,1.23,.92,.68,.49][state.distance];
+ $('replayEffects').replaceChildren();
+ const mine=showing?pose[h.choices[slot]]:null,enemy=showing?pose[h.choices[other]]:null;
+ $('foe').setAttribute('transform','translate('+(210+(enemy?.lean||0))+' 145) scale('+scale+') rotate('+(enemy?.tilt||0)+')');
+ for(const [id,transform] of [['mySword',mine?.mySword],['myShield',mine?.myShield],['foeSword',enemy?.enemySword],['foeShield',enemy?.enemyShield]])$(id).setAttribute('transform',transform||'');
+ show('replayLabel',showing);show('replayCards',showing);show('replayTools',!!h);
+ $('toggleReplay').textContent=showing?'Ver posição atual':'Rever rodada '+(h?.round||'');
+ if(!showing)return;
+ $('replayLabel').textContent='REPLAY · RODADA '+h.round;
+ $('myAction').textContent=moves[h.choices[slot]].name;$('foeAction').textContent=moves[h.choices[other]].name;
+ for(const [id,i] of [['myResult',slot],['foeResult',other]]){const el=$(id);el.textContent=actionResult(h,i)+(h.damage[i]>0?' · recebeu '+h.damage[i]:'');el.classList.toggle('hit',h.damage[i]>0||h.damage[1-i]>0)}
+ drawAction(h.choices[slot],true,h,slot);drawAction(h.choices[other],false,h,other);
+}
+$('toggleReplay').onclick=()=>{replayVisible=!replayVisible;renderReplay()};
 function render(){
  const other=1-slot;
  $('mode').textContent=mode==='solo'?'TREINO':'ONLINE · '+room;
@@ -68,7 +139,7 @@ function render(){
  $('me').textContent=names[slot]+' (você)';$('enemy').textContent=names[other];
  [slot,other].forEach((j,i)=>{$('hp'+i).style.width=state.hp[j]+'%';$('en'+i).style.width=state.energy[j]+'%';$('hptext'+i).textContent='Vida '+state.hp[j]+'/100';$('entext'+i).textContent='Vigor '+state.energy[j]+'/100'});
  $('dist').textContent='Distância: '+state.distance+' '+(state.distance===1?'passo':'passos');
- $('foe').setAttribute('transform','translate(210 145) scale('+[0,1.23,.92,.68,.49][state.distance]+')');
+ renderReplay();
  $('actions').replaceChildren();
  for(const [id,m] of Object.entries(moves)){const b=document.createElement('button');b.disabled=locked||state.energy[slot]<m.cost;b.classList.toggle('selected',selected===id);const title=document.createElement('b');title.textContent=m.name;const desc=document.createElement('small');desc.textContent=m.desc;const cost=document.createElement('em');cost.textContent=m.cost+' vigor';b.append(title,desc,cost);b.onclick=()=>{selected=id;render()};$('actions').append(b)}
  $('confirm').disabled=locked||!selected;$('confirm').textContent=locked?'Movimento confirmado':'Confirmar movimento';
@@ -78,7 +149,7 @@ function render(){
  for(const h of state.history){let d=document.createElement('div');d.className='history';let b=document.createElement('b');b.textContent='Rodada '+h.round;let p=document.createElement('div');p.textContent='Você: '+moves[h.choices[slot]].name+' · Adversário: '+moves[h.choices[other]].name;let q=document.createElement('small');q.textContent='Dano recebido: '+h.damage[slot]+' · Dano causado: '+h.damage[other]+' · Distância: '+h.dist;d.append(b,p,q);$('history').append(d)}
  if(!state.history.length)$('history').textContent='O duelo começa agora.';
 }
-function finishRound(a){state=resolve(state,a);resetRound();status(state.winner===null?'Nova rodada. Antecipe o adversário.':'Duelo encerrado.');render()}
+function finishRound(a){replayVisible=true;state=resolve(state,a);resetRound();status(state.winner===null?'Nova rodada. Antecipe o adversário.':'Duelo encerrado.');render()}
 function bot(){let available=Object.keys(moves).filter(x=>moves[x].cost<=state.energy[1]);let weighted=state.distance>2?['advance','advance','advance','rest','retreat']:state.distance===2?['advance','thrust','thrust','side','counter','rest']:['vertical','lateral','thrust','side','high','counter','feint','dodge','rest'];if(state.energy[1]<25)weighted=['rest','rest','side','high','retreat'];let v=weighted.filter(x=>available.includes(x));return v[Math.floor(Math.random()*v.length)]||available[0]}
 async function maybeReveal(){if(!sentReveal&&localChoice&&commitments[0]&&commitments[1]){sentReveal=true;reveals[slot]=localChoice;send({type:'reveal',round:state.round,...localChoice})}if(reveals[0]&&reveals[1])finishRound(reveals.map(x=>x.action))}
 $('confirm').onclick=async()=>{if(locked||!selected)return;const a=selected,g=generation,r=state.round;locked=true;render();try{if(mode==='solo'){const b=bot();setTimeout(()=>{if(g===generation&&state.round===r)finishRound([a,b])},350);return}const nonce=token(),hash=await digest(r,a,nonce);if(g!==generation||r!==state.round)return;localChoice={action:a,nonce};commitments[slot]=hash;send({type:'commit',round:r,hash});status('Aguardando o movimento do adversário...');await maybeReveal()}catch(e){fail(e.message)}};
