@@ -1,0 +1,83 @@
+name: AUVRIUN Custos - implantação isolada
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/auvriun-custos-bootstrap.yml"]
+permissions:
+  contents: read
+concurrency:
+  group: auvriun-custos-bootstrap
+  cancel-in-progress: false
+jobs:
+  bootstrap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Criar somente o novo projeto AUVRIUN e validar API
+        env:
+          CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os, time, urllib.request, urllib.parse, urllib.error
+          def request(url, data=None, token=None, method=None, form=False):
+              headers = {'Accept': 'application/json'}
+              if token: headers['Authorization'] = 'Bearer ' + token
+              if data is not None:
+                  headers['Content-Type'] = 'application/x-www-form-urlencoded' if form else 'application/json'
+                  body = urllib.parse.urlencode(data).encode() if form else json.dumps(data).encode()
+              else:
+                  body = None
+              try:
+                  with urllib.request.urlopen(urllib.request.Request(url, data=body, headers=headers, method=method), timeout=35) as r:
+                      return json.loads(r.read().decode())
+              except urllib.error.HTTPError as e:
+                  raise RuntimeError('Google API recusou a etapa: HTTP ' + str(e.code)) from None
+          raw = os.environ.get('CLASPRC_JSON', '')
+          if not raw: raise RuntimeError('Secret CLASPRC_JSON ausente.')
+          store = json.loads(raw)
+          cred = store.get('tokens', {}).get('default') or store.get('token') or store
+          settings = store.get('oauth2ClientSettings', {})
+          client = cred.get('client_id') or settings.get('clientId')
+          secret = cred.get('client_secret') or settings.get('clientSecret')
+          refresh = cred.get('refresh_token')
+          if not (client and secret and refresh): raise RuntimeError('Credencial clasp sem client/refresh token.')
+          token = request('https://oauth2.googleapis.com/token', {'client_id':client,'client_secret':secret,'refresh_token':refresh,'grant_type':'refresh_token'}, form=True)['access_token']
+          print('OAuth autorizado. Buscando somente DB_CUSTOS_AUVRIUN.')
+          query = urllib.parse.urlencode({'q':"name = 'DB_CUSTOS_AUVRIUN' and mimeType = 'application/vnd.google-apps.spreadsheet' and trashed = false",'fields':'files(id,name),nextPageToken','pageSize':100})
+          files = request('https://www.googleapis.com/drive/v3/files?' + query, token=token)
+          if files.get('nextPageToken') or len(files.get('files', [])) != 1:
+              raise RuntimeError('Banco AUVRIUN não identificado de forma única. Nenhum projeto criado.')
+          db_id = files['files'][0]['id']
+          pinned = 'https://raw.githubusercontent.com/richardfinardi/auvriun/4a82051e9e3329375f601908c0a9ab57a576c0fc/custos/apps-script/'
+          with urllib.request.urlopen(pinned + 'Code.js',timeout=35) as r: source = r.read().decode()
+          with urllib.request.urlopen(pinned + 'appsscript.json',timeout=35) as r: manifest = json.loads(r.read().decode())
+          old = 'const id = PropertiesService.getScriptProperties().getProperty("AUVRIUN_DB_ID");'
+          if source.count(old)!=1 or 'DB_CUSTOS_AUVRIUN' not in source or 'AUVRIUN_DEMO_ID' not in source:
+              raise RuntimeError('Código não passou nas verificações de isolamento.')
+          source = source.replace(old,'const id = '+json.dumps(db_id)+';')
+          manifest['oauthScopes'] = ['https://www.googleapis.com/auth/spreadsheets']
+          api='https://script.googleapis.com/v1/projects'
+          project = request(api, {'title':'AUVRIUN Custos - API Demonstração'}, token)
+          sid=project['scriptId']
+          print('Novo projeto AUVRIUN criado; nenhum deployment anterior foi modificado.')
+          request(api+'/'+sid+'/content',{'files':[{'name':'Code','type':'SERVER_JS','source':source},{'name':'appsscript','type':'JSON','source':json.dumps(manifest)}]},token,method='PUT')
+          version=request(api+'/'+sid+'/versions',{'description':'AUVRIUN Custos - base exclusiva Demonstração'},token)['versionNumber']
+          deployment=request(api+'/'+sid+'/deployments',{'versionNumber':version,'manifestFileName':'appsscript','description':'AUVRIUN Custos API independente'},token)
+          url=next((x.get('webApp',{}).get('url') for x in deployment.get('entryPoints',[]) if x.get('webApp',{}).get('url')),None)
+          if not url: url='https://script.google.com/macros/s/'+deployment['deploymentId']+'/exec'
+          print('AUVRIUN_DEPLOYMENT_URL='+url)
+          for attempt in range(5):
+              try:
+                  health=request(url+'?action=HEALTH')
+                  if health.get('service')=='AUVRIUN_CUSTOS' and health.get('demoOnly') is True and health.get('status')=='success':
+                      cli=request(url+'?action=TCLIENTE')
+                      if isinstance(cli,list) and len(cli)==1 and cli[0].get('TCLIENTE_ID')=='CLI-002':
+                          print('AUVRIUN_HEALTH_OK')
+                          break
+              except Exception:
+                  pass
+              time.sleep(4)
+          else:
+              raise RuntimeError('Deployment criado mas HEALTH não confirmado; verifique autorização do novo projeto no Apps Script.')
+          PY
